@@ -19,6 +19,13 @@ import javax.swing.event.*;
 
 import com.viaoa.object.*;
 import com.viaoa.hub.*;
+import com.viaoa.hub.detail.*;
+import com.viaoa.hub.view.*;
+import com.viaoa.hub.auto.HubAutoAdd;
+import com.viaoa.datetime.*;
+import com.viaoa.lang.*;
+import com.viaoa.lang.oa.*;
+import com.viaoa.runtime.*;
 import com.viaoa.jfc.*;
 import com.viaoa.jfc.OAButton.*;
 import com.viaoa.jfc.border.*;
@@ -27,10 +34,7 @@ import com.viaoa.jfc.table.*;
 import com.viaoa.jfc.text.*;
 import com.viaoa.image.*;
 import com.viaoa.jfcapp.*;
-import com.viaoa.lang.OAArray;
-import com.viaoa.lang.OAString;
 import com.viaoa.jfc.editor.image.OAImageEditor;
-
 
 import com.template.model.*;
 import com.template.model.search.*;
@@ -286,7 +290,6 @@ public class ImageStoreJfcBase implements OAModelJfcInterface {
             @Override
             public void objectSelected(Object obj) {
                 super.objectSelected(obj);
-                ImageStoreJfcBase.this.getCardPanel();
                 ImageStoreJfcBase.this.onShowEditPanel();
             }
             @Override
@@ -376,10 +379,11 @@ public class ImageStoreJfcBase implements OAModelJfcInterface {
         if (!getModel().getAllowSearch()) return null;
         OAMenuItem mi = new OAMenuItem(getHub(), getModel().getDisplayName() + " search ...", Resource.getJarIcon("search.gif"), OAButton.SEARCH) {
             @Override
-            public Object getSearchObject() {
-                ImageStore imageStore = ImageStoreJfcBase.this.onSearch();
-                return imageStore;
+            protected boolean onActionPerformed() throws Exception {
+                ImageStoreJfcBase.this.onSearch();
+                return true;
             }
+    
             @Override
             public void afterActionPerformed() {
                 super.afterActionPerformed();
@@ -1191,11 +1195,12 @@ public class ImageStoreJfcBase implements OAModelJfcInterface {
         boolean bAllow = getModel().getAllowSearch();
         if (!bAllow && !bForSuperUser) return null;
         OAButton cmd = new OAButton(getHub(), getModel().getDisplayName() + " search ...", Resource.getJarIcon("search.gif"), OAButton.SEARCH) {
-            @Override
-            public Object getSearchObject() {
-                ImageStore imageStore = ImageStoreJfcBase.this.onSearch();
-                return imageStore;
-            }
+        @Override
+        protected boolean onActionPerformed() throws Exception {
+            ImageStoreJfcBase.this.onSearch();
+            return true;
+        }
+    
             @Override
             public void afterActionPerformed() {
                 super.afterActionPerformed();
@@ -1537,6 +1542,7 @@ public class ImageStoreJfcBase implements OAModelJfcInterface {
         if (getTabbedPane().getTabCount() > 0) {
             getTabbedPane().setSelectedIndex(0);
         }
+        getModel().shareContext();
     }
     protected void onDoubleClickTreeNode() {
         if (getModel().getAllowGotoEdit()) {
@@ -1546,16 +1552,14 @@ public class ImageStoreJfcBase implements OAModelJfcInterface {
     
     // Inner Search
     public ImageStoreSearchJfc getSearchHubJfc() {
-        if (jfcSearchHub != null) return jfcSearchHub;
-        ImageStoreSearchModel modelSearch = new ImageStoreSearchModel();
-        modelSearch.setSearchFromHub(getHub());
-        jfcSearchHub = new ImageStoreSearchJfc(modelSearch, true, getModel().getAllowMultiSelect()) {
+        if (jfcSearchHub != null) return jfcSearchHub; 
+        jfcSearchHub = new ImageStoreSearchJfc(model.getSearchModel(), true, getModel().getAllowMultiSelect()) {
             @Override
-            public JPanel createSearchFromPanel() {
-                return null;
+            public void performSearch() {
+                getModel().performSearch(true);
             }
             @Override
-            public JPanel createSearchTreePanel() {
+            public JPanel createSearchFromPanel() {
                 return null;
             }
         };
@@ -1563,24 +1567,6 @@ public class ImageStoreJfcBase implements OAModelJfcInterface {
     }
     protected void onHubSearch() {
         getSearchHubJfc().getDialog().setVisible(true);
-        if (!getSearchHubJfc().wasSelected()) return;
-        if (getModel().getAllowMultiSelect()) {
-            getModel().getMultiSelectHub().clear();
-            for (ImageStore imageStore : getSearchHubJfc().getModel().getMultiSelectHub()) {
-                if (getHub().contains(imageStore)) {
-                    getModel().getMultiSelectHub().add(imageStore);
-                }
-            }
-            getHub().setAO(getModel().getMultiSelectHub().getAt(0));
-        }
-        else {
-            ImageStore imageStore = getSearchHubJfc().getSelected();
-            if (imageStore != null) {
-                if (getHub().contains(imageStore)) {
-                    getHub().setAO(imageStore);
-                }
-            }
-        }
     }
     // Search
     protected ImageStoreSearchJfc getSearchJfc() {
@@ -1589,13 +1575,12 @@ public class ImageStoreJfcBase implements OAModelJfcInterface {
         }
         return jfcSearch;
     }
-    protected ImageStore onSearch() {
+    
+    protected void onSearch() {
         getSearchJfc().getModel().beforeInput();
         getSearchJfc().getDialog().setVisible(true);
-        ImageStore imageStore = null;
-        if (getSearchJfc().wasSelected()) imageStore = getSearchJfc().getSelected();
-        return imageStore;
     }
+    
     // Add
     protected ImageStoreSearchJfc getAddJfc() {
         if (jfcAdd == null) {
@@ -1606,10 +1591,6 @@ public class ImageStoreJfcBase implements OAModelJfcInterface {
     protected void onAdd() {
         getAddJfc().getDialog().setVisible(true);
         if (!getAddJfc().wasSelected()) return;
-        ImageStore imageStore = getAddJfc().getSelected();
-        if (imageStore == null) return;
-        getHub().add(imageStore);
-        getHub().setAO(imageStore);
     }
     
     
@@ -1623,7 +1604,7 @@ public class ImageStoreJfcBase implements OAModelJfcInterface {
         TestDelegate td = new TestDelegate();
         td.createSampleData(null);
         
-      //qqq  com.viaoa.context.OAContext.setContextHub(null, ModelDelegate.getLocalAppUserHub());
+        OARuntime.oa().modelUser().setCurrent(ModelDelegate.getLocalAppUserHub());
         ImageStoreJfc ui = new ImageStoreJfc() {
             @Override
             protected ImageStoreSearchJfc getSearchJfc() {
@@ -1639,7 +1620,7 @@ public class ImageStoreJfcBase implements OAModelJfcInterface {
                 return this.jfcSearch;
             }
             private void afterSearchCustom() {
-                getModel().getContextHub().setSharedHub(getSearchJfc().getModel().getHub());
+                getModel().getContextHub().setSharedHub(getSearchJfc().getModel().getSearchResults());
             }
         };
         ui.getModel().setAllowNew(true);

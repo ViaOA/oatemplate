@@ -7,12 +7,15 @@ import com.template.model.oa.*;
 import com.template.model.oa.propertypath.*;
 import com.viaoa.annotation.*;
 import com.viaoa.object.*;
-import com.viaoa.select.OASelect;
 import com.viaoa.hub.*;
-import com.viaoa.lang.OAArray;
-import com.viaoa.lang.OAString;
+import com.viaoa.hub.filter.*;
+import com.viaoa.lang.*;
+import com.viaoa.lang.oa.*;
+import com.viaoa.datetime.*;
 import com.viaoa.datasource.*;
 import com.viaoa.filter.*;
+import com.viaoa.select.OASelect;
+import com.viaoa.find.*;
 
 @OAClass(useDataSource=false, localOnly=true)
 public class AppUserErrorSearch extends OAObject {

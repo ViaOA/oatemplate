@@ -6,11 +6,14 @@ import java.util.logging.*;
 import java.sql.*;
 import com.viaoa.object.*;
 import com.viaoa.hub.*;
+import com.viaoa.schedule.*;
 import com.viaoa.annotation.*;
-import com.viaoa.datetime.OADateTime;
+import com.viaoa.lang.*;
+import com.viaoa.callback.OAObjectCallback;
 import com.template.delegate.oa.*;
 import com.template.model.oa.filter.*;
 import com.template.model.oa.propertypath.*;
+import com.viaoa.datetime.OADateTime;
  
 @OAClass(
     lowerName = "report",
@@ -119,6 +122,7 @@ public class Report extends OAObject {
 
     @OAOne(
         displayName = "App Server", 
+        isTransient = true, 
         reverseName = AppServer.P_Reports, 
         allowCreateNew = false, 
         allowAddExisting = false, 
@@ -133,6 +137,7 @@ public class Report extends OAObject {
 
     @OAOne(
         displayName = "App User", 
+        isTransient = true, 
         reverseName = AppUser.P_Reports, 
         allowCreateNew = false, 
         allowAddExisting = false, 
@@ -147,6 +152,7 @@ public class Report extends OAObject {
 
     @OAOne(
         displayName = "App User Error", 
+        isTransient = true, 
         reverseName = AppUserError.P_Reports, 
         allowCreateNew = false, 
         allowAddExisting = false, 
@@ -161,6 +167,7 @@ public class Report extends OAObject {
 
     @OAOne(
         displayName = "App User Login", 
+        isTransient = true, 
         reverseName = AppUserLogin.P_Reports, 
         allowCreateNew = false, 
         allowAddExisting = false, 
@@ -226,8 +233,8 @@ public class Report extends OAObject {
         timestamp = rs.getTimestamp(3);
         if (timestamp != null) this.generated = new OADateTime(timestamp);
         this.html = rs.getString(4);
-        int reportDefFkey = rs.getInt(5);
-        setFkeyProperty(P_ReportDef, rs.wasNull() ? null : reportDefFkey);
+        int reportDefId = rs.getInt(5);
+        setFkeyProperty(P_ReportDefId, rs.wasNull() ? null : reportDefId);
 
         this.changedFlag = false;
         this.newFlag = false;

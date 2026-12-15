@@ -6,11 +6,14 @@ import java.util.logging.*;
 import java.sql.*;
 import com.viaoa.object.*;
 import com.viaoa.hub.*;
+import com.viaoa.schedule.*;
 import com.viaoa.annotation.*;
-import com.viaoa.datetime.OADateTime;
+import com.viaoa.lang.*;
+import com.viaoa.callback.OAObjectCallback;
 import com.template.delegate.oa.*;
 import com.template.model.oa.filter.*;
 import com.template.model.oa.propertypath.*;
+import com.viaoa.datetime.OADateTime;
  
 @OAClass(
     lowerName = "reportDef",
@@ -112,7 +115,7 @@ public class ReportDef extends OAObject {
     }
     // root class that will be used for inserting data into html template
     public Class getTemplateTemplateRoot() {
-        Class cz = ReportDefDelegate.getTemplateRoot(this);
+        Class cz = ReportDefDelegate.getTemplateTemplateRoot(this);
         if (cz == null) cz = ReportDef.class;
         return cz;
     }
@@ -180,8 +183,8 @@ public class ReportDef extends OAObject {
         this.template = rs.getString(4);
         this.seq = rs.getInt(5);
         setPrimitiveNull(P_Seq, rs.wasNull());
-        int reportClassFkey = rs.getInt(6);
-        setFkeyProperty(P_ReportClass, rs.wasNull() ? null : reportClassFkey);
+        int reportClassId = rs.getInt(6);
+        setFkeyProperty(P_ReportClassId, rs.wasNull() ? null : reportClassId);
 
         this.changedFlag = false;
         this.newFlag = false;

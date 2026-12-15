@@ -6,21 +6,24 @@ import java.util.logging.*;
 import java.sql.*;
 import com.viaoa.object.*;
 import com.viaoa.hub.*;
+import com.viaoa.schedule.*;
 import com.viaoa.annotation.*;
-import com.viaoa.datetime.OADateTime;
+import com.viaoa.lang.*;
+import com.viaoa.callback.OAObjectCallback;
 import com.template.delegate.oa.*;
 import com.template.model.oa.filter.*;
 import com.template.model.oa.propertypath.*;
+import com.viaoa.datetime.OADateTime;
  
 /**
-  Created at startup by ObjectController, so that each Report one reference/link has a ReportClass to represent it.
+  Created at startup by ObjectController, so that each Report one-link has a ReportClass to represent it.
 */
 @OAClass(
     lowerName = "reportClass",
     pluralName = "ReportClasses",
     shortName = "rpc",
     displayName = "Report Class",
-    description = "Created at startup by ObjectController, so that each Report one reference/link has a ReportClass to represent it.",
+    description = "Created at startup by ObjectController, so that each Report one-link has a ReportClass to represent it.",
     isLookup = true,
     isPreSelect = true,
     isProcessed = true,

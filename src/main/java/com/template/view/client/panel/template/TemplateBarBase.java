@@ -13,7 +13,10 @@ import com.template.model.oa.propertypath.*;
 import com.template.resource.Resource;
 import com.template.view.oa.*;
 import com.viaoa.hub.*;
+import com.viaoa.hub.merge.*;
+import com.viaoa.runtime.*;
 import com.viaoa.jfc.*;
+import com.viaoa.metadata.OAModelWiring;
 
 public class TemplateBarBase {
     private static Logger LOG = Logger.getLogger(TemplateBarBase.class.getName());

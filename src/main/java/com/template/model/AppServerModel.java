@@ -4,10 +4,18 @@ package com.template.model;
 import java.util.logging.*;
 import com.viaoa.object.*;
 import com.viaoa.runtime.OARuntime;
+import com.viaoa.hub.copy.HubCopy;
+import com.viaoa.hub.detail.HubRoot;
+import com.viaoa.hub.filter.HubFilter;
+import com.viaoa.hub.view.*;
+import com.viaoa.hub.util.*;
 import com.viaoa.annotation.*;
 import com.viaoa.hub.*;
-import com.viaoa.hub.copy.HubCopy;
-import com.viaoa.metadata.OAObjectModel;
+import com.viaoa.hub.auto.*;
+import com.viaoa.hub.merge.*;
+import com.viaoa.hub.copy.*;
+import com.viaoa.hub.view.*;
+import com.viaoa.metadata.*;
 import com.viaoa.filter.*;
 import com.viaoa.datasource.*;
 
@@ -20,79 +28,59 @@ import com.template.model.filter.*;
 import com.template.delegate.ModelDelegate;
 import com.template.resource.Resource;
 
-public class AppServerModel extends OAObjectModel {
+public class AppServerModel extends OAObjectModel<AppServer> {
     private static Logger LOG = Logger.getLogger(AppServerModel.class.getName());
     
-    // Hubs
-    protected Hub<AppServer> hub;
-    // selected appServers
-    protected Hub<AppServer> hubMultiSelect;
-    // detail hubs
-    protected Hub<AppUserLogin> hubAppUserLogin;
-    protected Hub<Report> hubReports;
     
-    // ObjectModels
     protected AppUserLoginModel modelAppUserLogin;
     protected ReportModel modelReports;
     
-    // SearchModels used for references
-    protected AppUserLoginSearchModel modelAppUserLoginSearch;
-    protected ReportSearchModel modelReportsSearch;
+    public AppServerModel(OAModelWiring<AppServer> modelWiring) {
+        super(modelWiring);
+    }
     
     public AppServerModel() {
+        super(AppServer.class);
+    }
+    
+    public AppServerModel(AppServer appServer) {
+        super(appServer);
+    }
+    
+    public AppServerModel(Hub<AppServer> hub) {
+        super(AppServer.class, hub);
+    }
+    
+    public AppServerModel(Hub<?> hubFrom, String linkName) {
+        super(AppServer.class, hubFrom, linkName);
+    }
+    
+    public AppServerModel(Hub<?> hubFrom, String linkName, Hub<AppServer> hubChoices) {
+        super(AppServer.class, hubFrom, linkName, hubChoices);
+    }
+    
+    public AppServerModel(OAObjectModel<?> modelFrom, String linkName) {
+        super(modelFrom, linkName);
+    }
+    
+    public AppServerModel(OAObjectModel<?> modelFrom, String linkName, Hub<AppServer> hubChoices) {
+        super(modelFrom, linkName, hubChoices);
+    }
+    
+    @Override
+    protected void init() {
+        super.init();
         setDisplayName("App Server");
         setPluralDisplayName("App Servers");
     }
     
-    public AppServerModel(Hub<AppServer> hubAppServer) {
-        this();
-        if (hubAppServer != null) {
-        	OARuntime.oa().internal().hubs().data().setObjectClass(hubAppServer, AppServer.class);        	
-        }
-        this.hub = hubAppServer;
-    }
-    public AppServerModel(AppServer appServer) {
-        this();
-        getHub().add(appServer);
-        getHub().setPos(0);
-    }
-    
-    public Hub<AppServer> getContextHub() {
-        return getHub();
-    }
-    
-    public Hub<AppUserLogin> getAppUserLoginHub() {
-        if (hubAppUserLogin != null) return hubAppUserLogin;
-        hubAppUserLogin = getHub().getDetailHub(AppServer.P_AppUserLogin);
-        return hubAppUserLogin;
-    }
-    public Hub<Report> getReports() {
-        if (hubReports == null) {
-            hubReports = getHub().getDetailHub(AppServer.P_Reports);
-        }
-        return hubReports;
-    }
     public AppServer getAppServer() {
         return getHub().getAO();
     }
     
-    public Hub<AppServer> getHub() {
-        if (hub == null) {
-            hub = new Hub<AppServer>(AppServer.class);
-        }
-        return hub;
-    }
-    
-    public Hub<AppServer> getMultiSelectHub() {
-        if (hubMultiSelect == null) {
-            hubMultiSelect = new Hub<AppServer>(AppServer.class);
-        }
-        return hubMultiSelect;
-    }
-    
     public AppUserLoginModel getAppUserLoginModel() {
         if (modelAppUserLogin != null) return modelAppUserLogin;
-        modelAppUserLogin = new AppUserLoginModel(getAppUserLoginHub());
+        modelAppUserLogin = new AppUserLoginModel(OAModelWiring.forDetailOne(this, AppServer.P_AppUserLogin));
         modelAppUserLogin.setDisplayName("App User Login");
         modelAppUserLogin.setPluralDisplayName("App User Logins");
         modelAppUserLogin.setForJfc(getForJfc());
@@ -106,20 +94,15 @@ public class AppServerModel extends OAObjectModel {
         modelAppUserLogin.setAllowHubSearch(false);
         modelAppUserLogin.setAllowGotoEdit(true);
         modelAppUserLogin.setViewOnly(getViewOnly());
-        // call AppServer.appUserLoginModelCallback(AppUserLoginModel) to be able to customize this model
-        OARuntime.oa().internal().objects().rules().onObjectCallbackModel(AppServer.class, AppServer.P_AppUserLogin, modelAppUserLogin);
-    
+        modelAppUserLogin.performCallback();
         return modelAppUserLogin;
     }
     public ReportModel getReportsModel() {
         if (modelReports != null) return modelReports;
-        modelReports = new ReportModel(getReports());
+        modelReports = new ReportModel(OAModelWiring.forDetailMany(this, AppServer.P_Reports));
         modelReports.setDisplayName("Report");
         modelReports.setPluralDisplayName("Reports");
-        
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getReports())) {
-            modelReports.setCreateUI(false);
-        }
+        if (modelReports.isFromSameMaster()) modelReports.setCreateUI(false);
         modelReports.setForJfc(getForJfc());
         modelReports.setAllowNew(true);
         modelReports.setAllowSave(true);
@@ -139,32 +122,14 @@ public class AppServerModel extends OAObjectModel {
         modelReports.setAllowCopy(false);
         modelReports.setAllowCut(false);
         modelReports.setAllowPaste(false);
-        // call AppServer.reportsModelCallback(ReportModel) to be able to customize this model
-        OARuntime.oa().internal().objects().rules().onObjectCallbackModel(AppServer.class, AppServer.P_Reports, modelReports);
-    
+        modelReports.performCallback();
         return modelReports;
     }
     
-    public AppUserLoginSearchModel getAppUserLoginSearchModel() {
-        if (modelAppUserLoginSearch != null) return modelAppUserLoginSearch;
-        modelAppUserLoginSearch = new AppUserLoginSearchModel();
-        OARuntime.oa().internal().hubs().select().adoptWhereHub(modelAppUserLoginSearch.getHub(), AppServer.P_AppUserLogin, getHub());
-        return modelAppUserLoginSearch;
-    }
-    public ReportSearchModel getReportsSearchModel() {
-        if (modelReportsSearch != null) return modelReportsSearch;
-        modelReportsSearch = new ReportSearchModel();
-        return modelReportsSearch;
-    }
-    
-    public HubCopy<AppServer> createHubCopy() {
-        Hub<AppServer> hubAppServerx = new Hub<>(AppServer.class);
-        HubCopy<AppServer> hc = new HubCopy<>(getHub(), hubAppServerx, true);
-        return hc;
-    }
-    public AppServerModel createCopy() {
-        AppServerModel mod = new AppServerModel(createHubCopy().getHub());
-        return mod;
+    @Override
+    public AppServerSearchModel getSearchModel() {
+        if (searchModel == null) searchModel =  new AppServerSearchModel(this);
+        return (AppServerSearchModel) searchModel;
     }
 }
 

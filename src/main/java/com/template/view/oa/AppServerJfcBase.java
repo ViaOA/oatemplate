@@ -19,7 +19,13 @@ import javax.swing.event.*;
 
 import com.viaoa.object.*;
 import com.viaoa.hub.*;
-import com.viaoa.metadata.*;
+import com.viaoa.hub.detail.*;
+import com.viaoa.hub.view.*;
+import com.viaoa.hub.auto.HubAutoAdd;
+import com.viaoa.datetime.*;
+import com.viaoa.lang.*;
+import com.viaoa.lang.oa.*;
+import com.viaoa.runtime.*;
 import com.viaoa.jfc.*;
 import com.viaoa.jfc.OAButton.*;
 import com.viaoa.jfc.border.*;
@@ -28,8 +34,7 @@ import com.viaoa.jfc.table.*;
 import com.viaoa.jfc.text.*;
 import com.viaoa.image.*;
 import com.viaoa.jfcapp.*;
-import com.viaoa.lang.OAArray;
-import com.viaoa.lang.OAString;
+
 import com.template.model.*;
 import com.template.model.search.*;
 import com.template.model.oa.AppServer;
@@ -129,6 +134,8 @@ public class AppServerJfcBase implements OAModelJfcInterface {
     public AppServerModel getModel() {
         return model;
     }
+    
+    
     
     // Images
     public static Icon getIcon() {
@@ -286,7 +293,6 @@ public class AppServerJfcBase implements OAModelJfcInterface {
             @Override
             public void objectSelected(Object obj) {
                 super.objectSelected(obj);
-                AppServerJfcBase.this.getCardPanel();
                 AppServerJfcBase.this.onShowEditPanel();
             }
             @Override
@@ -382,10 +388,11 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         if (!getModel().getAllowSearch()) return null;
         OAMenuItem mi = new OAMenuItem(getHub(), getModel().getDisplayName() + " search ...", Resource.getJarIcon("search.gif"), OAButton.SEARCH) {
             @Override
-            public Object getSearchObject() {
-                AppServer appServer = AppServerJfcBase.this.onSearch();
-                return appServer;
+            protected boolean onActionPerformed() throws Exception {
+                AppServerJfcBase.this.onSearch();
+                return true;
             }
+    
             @Override
             public void afterActionPerformed() {
                 super.afterActionPerformed();
@@ -1243,11 +1250,12 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         boolean bAllow = getModel().getAllowSearch();
         if (!bAllow && !bForSuperUser) return null;
         OAButton cmd = new OAButton(getHub(), getModel().getDisplayName() + " search ...", Resource.getJarIcon("search.gif"), OAButton.SEARCH) {
-            @Override
-            public Object getSearchObject() {
-                AppServer appServer = AppServerJfcBase.this.onSearch();
-                return appServer;
-            }
+        @Override
+        protected boolean onActionPerformed() throws Exception {
+            AppServerJfcBase.this.onSearch();
+            return true;
+        }
+    
             @Override
             public void afterActionPerformed() {
                 super.afterActionPerformed();
@@ -1397,7 +1405,7 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         JComponent comp;
         OAJfcController jfcController;
         OADateTimeTextField dttxt;
-        OACheckBox chk;
+        OAPanel opan;
         OATextField txt;
         OATreeComboBox tcbo;
         JPanel pan;
@@ -1438,12 +1446,12 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         gc.anchor = gc.WEST;
         panel.add(lbl, gc);
         gc.anchor = gc.NORTHWEST;
-        chk = createDemoModeCheckBox();
-        if (getModel().getViewOnly()) chk.getController().setViewOnly(true);
-        chk.setLabel(lbl);
+        opan = createDemoModeRadioPanel();
+        if (getModel().getViewOnly()) opan.getController().setViewOnly(true);
+        opan.setLabel(lbl);
         gc.gridwidth = gc.REMAINDER;
         gc.fill = gc.HORIZONTAL;
-        comp = new OAResizePanel(chk, 95);
+        comp = new OAResizePanel(opan, 95);
         panel.add(comp, gc);
         gc.fill = gc.NONE;
         gc.gridwidth = 1;
@@ -1452,12 +1460,12 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         gc.anchor = gc.WEST;
         panel.add(lbl, gc);
         gc.anchor = gc.NORTHWEST;
-        chk = createTestOnlyCheckBox();
-        if (getModel().getViewOnly()) chk.getController().setViewOnly(true);
-        chk.setLabel(lbl);
+        opan = createTestOnlyRadioPanel();
+        if (getModel().getViewOnly()) opan.getController().setViewOnly(true);
+        opan.setLabel(lbl);
         gc.gridwidth = gc.REMAINDER;
         gc.fill = gc.HORIZONTAL;
-        comp = new OAResizePanel(chk, 95);
+        comp = new OAResizePanel(opan, 95);
         panel.add(comp, gc);
         gc.fill = gc.NONE;
         gc.gridwidth = 1;
@@ -1511,7 +1519,7 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         icon = Resource.getJarIcon("report.gif");
         icon = new ScaledImageIcon(icon, 32, 20);
         tabbedPane.addChangeListener(new ChangeListener() {
-            volatile JPanel panThis;
+            volatile JPanel panThis = null;
             volatile Exception ex;
             @Override
             public void stateChanged(ChangeEvent e) {
@@ -1546,7 +1554,7 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         });
         if (getModel().getReportsModel().getCreateUI()) {
             if ((this.TAB_Reports = tabbedPane.getTabCount()) == 0) {
-                JPanel panThis;
+                JPanel panThis = null;
                 if (bUseCombinedDetail) panThis = getReportsJfc().createCombinedPanel();
                 else panThis = getReportsJfc().createTablePanel();
                 tabbedPane.setComponentAt(AppServerJfcBase.this.TAB_Reports, panThis);
@@ -1660,15 +1668,41 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         return dttxt;
     }
     
-    public OACheckBox createDemoModeCheckBox() {
+    public OAPanel createDemoModeRadioPanel() {
+        ButtonGroup bgrp = new ButtonGroup();
+        OAPanel pan = new OAPanel(getHub(), new FlowLayout(FlowLayout.LEFT, 5, 0));
+        OARadioButton rad = new OARadioButton(getHub(), AppServer.P_DemoMode, true);
+        bgrp.add(rad);
+        rad.setText("true");
+        pan.add(rad);
+        rad = new OARadioButton(getHub(), AppServer.P_DemoMode, false);
+        bgrp.add(rad);
+        rad.setText("false");
+        pan.add(rad);
+        return pan;
+    }
+    
+    public OACheckBox createTableDemoModeCheckBox() {
         OACheckBox chk = new OACheckBox(getHub(), AppServer.P_DemoMode);
-        // chk.setText("Demo Mode")
         return chk;
     }
     
-    public OACheckBox createTestOnlyCheckBox() {
+    public OAPanel createTestOnlyRadioPanel() {
+        ButtonGroup bgrp = new ButtonGroup();
+        OAPanel pan = new OAPanel(getHub(), new FlowLayout(FlowLayout.LEFT, 5, 0));
+        OARadioButton rad = new OARadioButton(getHub(), AppServer.P_TestOnly, true);
+        bgrp.add(rad);
+        rad.setText("true");
+        pan.add(rad);
+        rad = new OARadioButton(getHub(), AppServer.P_TestOnly, false);
+        bgrp.add(rad);
+        rad.setText("false");
+        pan.add(rad);
+        return pan;
+    }
+    
+    public OACheckBox createTableTestOnlyCheckBox() {
         OACheckBox chk = new OACheckBox(getHub(), AppServer.P_TestOnly);
-        // chk.setText("Test Only")
         return chk;
     }
     
@@ -1712,7 +1746,7 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         boolean b = true;
         Hub h;
         if (b) {
-            cmd = new OAButton(getModel().getAppUserLoginHub(), OAButton.CLEARAO);
+            cmd = new OAButton(getModel().getAppUserLoginModel().getHub(), OAButton.CLEARAO);
             cmd.setText("Clear");
             ((OAButton)cmd).getController().setViewOnly(getModel().getViewOnly());
             mscmd.addButton(cmd);
@@ -1747,8 +1781,8 @@ public class AppServerJfcBase implements OAModelJfcInterface {
             @Override
             protected AppUserLoginSearchJfc getSearchJfc() {
                 if (jfcSearch != null) return jfcSearch;
-                AppServerJfcBase.this.getModel().getAppUserLoginSearchModel().getAppUserLoginSearch().setMaxResults(1000);
-                jfcSearch = new AppUserLoginSearchJfc(AppServerJfcBase.this.getModel().getAppUserLoginSearchModel());
+                AppServerJfcBase.this.getModel().getAppUserLoginModel().getSearchModel().getAppUserLoginSearch().setMaxResults(1000);
+                jfcSearch = new AppUserLoginSearchJfc(AppServerJfcBase.this.getModel().getAppUserLoginModel().getSearchModel());
                 return jfcSearch;
             }
             @Override
@@ -1774,7 +1808,7 @@ public class AppServerJfcBase implements OAModelJfcInterface {
             @Override
             protected ReportSearchJfc getSearchJfc() {
                 if (jfcSearch != null) return jfcSearch;
-                ReportSearchModel model = AppServerJfcBase.this.getModel().getReportsSearchModel();
+                ReportSearchModel model = AppServerJfcBase.this.getModel().getReportsModel().getSearchModel();
                 jfcSearch = new ReportSearchJfc(model, true, false);
                 return jfcSearch;
             }
@@ -1855,6 +1889,7 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         if (getTabbedPane().getTabCount() > 0) {
             getTabbedPane().setSelectedIndex(0);
         }
+        getModel().shareContext();
     }
     protected void onDoubleClickTreeNode() {
         if (getModel().getAllowGotoEdit()) {
@@ -1864,16 +1899,14 @@ public class AppServerJfcBase implements OAModelJfcInterface {
     
     // Inner Search
     public AppServerSearchJfc getSearchHubJfc() {
-        if (jfcSearchHub != null) return jfcSearchHub;
-        AppServerSearchModel modelSearch = new AppServerSearchModel();
-        modelSearch.setSearchFromHub(getHub());
-        jfcSearchHub = new AppServerSearchJfc(modelSearch, true, getModel().getAllowMultiSelect()) {
+        if (jfcSearchHub != null) return jfcSearchHub; 
+        jfcSearchHub = new AppServerSearchJfc(model.getSearchModel(), true, getModel().getAllowMultiSelect()) {
             @Override
-            public JPanel createSearchFromPanel() {
-                return null;
+            public void performSearch() {
+                getModel().performSearch(true);
             }
             @Override
-            public JPanel createSearchTreePanel() {
+            public JPanel createSearchFromPanel() {
                 return null;
             }
         };
@@ -1881,24 +1914,6 @@ public class AppServerJfcBase implements OAModelJfcInterface {
     }
     protected void onHubSearch() {
         getSearchHubJfc().getDialog().setVisible(true);
-        if (!getSearchHubJfc().wasSelected()) return;
-        if (getModel().getAllowMultiSelect()) {
-            getModel().getMultiSelectHub().clear();
-            for (AppServer appServer : getSearchHubJfc().getModel().getMultiSelectHub()) {
-                if (getHub().contains(appServer)) {
-                    getModel().getMultiSelectHub().add(appServer);
-                }
-            }
-            getHub().setAO(getModel().getMultiSelectHub().getAt(0));
-        }
-        else {
-            AppServer appServer = getSearchHubJfc().getSelected();
-            if (appServer != null) {
-                if (getHub().contains(appServer)) {
-                    getHub().setAO(appServer);
-                }
-            }
-        }
     }
     // Search
     protected AppServerSearchJfc getSearchJfc() {
@@ -1907,13 +1922,12 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         }
         return jfcSearch;
     }
-    protected AppServer onSearch() {
+    
+    protected void onSearch() {
         getSearchJfc().getModel().beforeInput();
         getSearchJfc().getDialog().setVisible(true);
-        AppServer appServer = null;
-        if (getSearchJfc().wasSelected()) appServer = getSearchJfc().getSelected();
-        return appServer;
     }
+    
     // Add
     protected AppServerSearchJfc getAddJfc() {
         if (jfcAdd == null) {
@@ -1924,10 +1938,6 @@ public class AppServerJfcBase implements OAModelJfcInterface {
     protected void onAdd() {
         getAddJfc().getDialog().setVisible(true);
         if (!getAddJfc().wasSelected()) return;
-        AppServer appServer = getAddJfc().getSelected();
-        if (appServer == null) return;
-        getHub().add(appServer);
-        getHub().setAO(appServer);
     }
     
     
@@ -1941,7 +1951,7 @@ public class AppServerJfcBase implements OAModelJfcInterface {
         TestDelegate td = new TestDelegate();
         td.createSampleData(null);
         
-      //qqq  com.viaoa.context.OAContext.setContextHub(null, ModelDelegate.getLocalAppUserHub());
+        OARuntime.oa().modelUser().setCurrent(ModelDelegate.getLocalAppUserHub());
         AppServerJfc ui = new AppServerJfc(ModelDelegate.getCreateOneAppServerHub().createSharedHub()) {
             @Override
             protected AppServerSearchJfc getSearchJfc() {
@@ -1957,7 +1967,7 @@ public class AppServerJfcBase implements OAModelJfcInterface {
                 return this.jfcSearch;
             }
             private void afterSearchCustom() {
-                getModel().getContextHub().setSharedHub(getSearchJfc().getModel().getHub());
+                getModel().getContextHub().setSharedHub(getSearchJfc().getModel().getSearchResults());
             }
         };
         ui.getModel().setAllowNew(true);

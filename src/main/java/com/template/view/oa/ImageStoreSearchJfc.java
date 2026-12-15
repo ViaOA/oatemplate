@@ -16,15 +16,20 @@ import javax.swing.text.*;
 
 import com.viaoa.object.*;
 import com.viaoa.hub.*;
-import com.viaoa.metadata.*;
+import com.viaoa.hub.link.*;
+import com.viaoa.hub.auto.HubAutoAdd;
+import com.viaoa.datetime.*;
+import com.viaoa.lang.*;
 import com.viaoa.jfc.*;
 import com.viaoa.jfc.OAButton.*;
 import com.viaoa.jfc.control.*;
 import com.viaoa.image.*;
 import com.viaoa.jfc.text.*;
-import com.viaoa.lang.OAString;
 import com.viaoa.jfc.table.*;
-
+import com.viaoa.lang.OAString;
+import com.viaoa.lang.oa.VEnum;
+import com.viaoa.metadata.OAObjectModel;
+import com.viaoa.runtime.OARuntime;
 import com.viaoa.datasource.*;
 
 import com.template.delegate.*;
@@ -64,27 +69,26 @@ public class ImageStoreSearchJfc {
         this(null, bShowResults, false);
     }
     
+    //qqqqqqqq WIP:
     public ImageStoreSearchModel getModel() {
         if (model == null) {
-            model = new ImageStoreSearchModel();
-            model.getImageStoreSearch().setMaxResults(100); // default for UI searches
+            ImageStoreModel modelx = new ImageStoreModel();
+            model = modelx.getSearchModel();
         }
         return model;
     }
     public Hub<ImageStore> getHub() {
-        return getModel().getHub();
+        return getModel().getModel().getHub();
     }
     
     public JPanel createMainPanel() {
         JPanel panMain = new JPanel(new BorderLayout());
     
         JPanel panSearchFrom = createSearchFromPanel();
-        JPanel panSearchTree = createSearchTreePanel();
         JPanel panSearch = createSearchPanel();
     
         int cnt = 0;
         if (panSearchFrom != null) cnt++;
-        if (panSearchTree != null) cnt++;
         if (panSearch != null) cnt++;
         if (cnt == 0) return panMain;
     
@@ -103,10 +107,6 @@ public class ImageStoreSearchJfc {
                 icon = new ScaledImageIcon(icon, 32, 20);
                 tabbedPane.addTab("Selection List", icon, panSearchFrom);
             }
-            if (panSearchTree != null) {
-                icon = new ScaledImageIcon(icon, 32, 20);
-                tabbedPane.addTab("Selection Tree", icon, panSearchTree);
-            }
         }
     
         JPanel panMultiSelect = null;
@@ -115,7 +115,6 @@ public class ImageStoreSearchJfc {
         if (tabbedPane != null) panMain.add(tabbedPane, BorderLayout.CENTER);
         else {
             if (panSearchFrom != null) panMain.add(panSearchFrom, BorderLayout.CENTER);
-            else if (panSearchTree != null) panMain.add(panSearchTree, BorderLayout.CENTER);
             else if (panSearch != null) panMain.add(panSearch, BorderLayout.CENTER);
         }
     
@@ -142,7 +141,9 @@ public class ImageStoreSearchJfc {
     }
     
     public JPanel createSearchFromPanel() {
-        final Hub<ImageStore> hub = getModel().getSearchFromHub();
+        //qqqqqqqqq WIP
+    //    final Hub<ImageStore> hub = getModel().getSearchFromHub();
+     final Hub<ImageStore> hub = null;
         if (hub == null || !bShowResults) return null;
     
         final JPanel pan = new JPanel(new BorderLayout(0,0));
@@ -154,7 +155,8 @@ public class ImageStoreSearchJfc {
         if (bMultiSelect) table.setMultiSelectControlKey(true);
         else {
             JPanel panx = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
-            panx.add(createSelectOneButton(hub));
+    //qqqqqqqq WIP:
+            panx.add(createSelectOneButton(getModel().getModel().getHub()));
             panx.add(createCancelButton());
             pan.add(panx, BorderLayout.SOUTH);
     
@@ -163,7 +165,12 @@ public class ImageStoreSearchJfc {
             pan.getActionMap().put(cmdName, new AbstractAction() {
                 public void actionPerformed(ActionEvent e) {
                     ImageStore imageStore = hub.getAO();
-                    if (imageStore != null) onSelect(imageStore, hub);
+                    if (imageStore != null) {
+    //qqqqqqqq WIP:
+                        HubSelectLink<ImageStore, ?> hsl = model.getModel().getHub().getSelectLink();
+                        if (hsl != null) hsl.select();
+                        onSelect(imageStore, hub);
+                    }
                 }
             });
         }
@@ -171,7 +178,7 @@ public class ImageStoreSearchJfc {
     }
     
     public JPanel createMultiSelectPanel() {
-        final Hub<ImageStore> hub = getModel().getMultiSelectHub();
+        final Hub<ImageStore> hub = getModel().getModel().getMultiSelectHub();
         JPanel pan = new JPanel(new BorderLayout(0,0));
         pan.setBorder(new EmptyBorder(5,5,5,5));
     
@@ -200,7 +207,10 @@ public class ImageStoreSearchJfc {
         pan.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, true), cmdName);
         pan.getActionMap().put(cmdName, new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
-                onSelect(getModel().getMultiSelectHub());
+    //qqqqqq WIP:
+    //            HubSelectLink<ImageStore, ?> hsl = model.getModel().getHub().getSelectLink();
+    //            if (hsl != null) hsl.select();
+    //            onSelect(getModel().getMultiSelectHub());
             }
         });
     
@@ -214,64 +224,11 @@ public class ImageStoreSearchJfc {
         return pan;
     }
     
-    public JPanel createSearchTreePanel() {
-        // no tree properties defined in model, for ImageStore
-        if (true || false) return null;
-        // if (!bShowResults) return null;
-        final JPanel pan = new JPanel(new BorderLayout(0,0));
-        pan.setBorder(new EmptyBorder(5,5,5,5));
-    
-        final ImageStoreModel model = new ImageStoreModel();
-        if (bMultiSelect) {
-            model.setAllowMultiSelect(true);
-            model.getMultiSelectHub().setSharedHub(getModel().getMultiSelectHub());
-        }
-    
-        if (!bMultiSelect) {
-            JPanel panx = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
-            panx.add(createSelectOneButton(model.getHub()));
-            panx.add(createCancelButton());
-    
-            String cmdName = "select";
-            pan.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, true), cmdName);
-            pan.getActionMap().put(cmdName, new AbstractAction() {
-                public void actionPerformed(ActionEvent e) {
-                    ImageStore imageStore = model.getHub().getAO(); 
-                    if (imageStore != null) onSelect(imageStore, model.getHub());
-                }
-            });
-            pan.add(panx, BorderLayout.SOUTH);
-        }
-    
-        final JLabel jlbl = new JLabel("loading ...", Resource.getJarIcon("wait.png"), JLabel.CENTER);
-        pan.add(jlbl, BorderLayout.CENTER);
-        SwingWorker<OATree, Void> sw = new SwingWorker<OATree, Void>() {
-            @Override
-            protected OATree doInBackground() throws Exception {
-                ImageStoreJfc jfcImageStore = new ImageStoreJfc(model);
-                OATree tree = jfcImageStore.createSearchTree();
-                tree.preload();
-                return tree;
-            }
-            @Override
-            protected void done() {
-                jlbl.setText(null);
-                jlbl.setIcon(null);
-                try {
-                    OATree tree = get();
-                    pan.add(new JScrollPane(tree), BorderLayout.CENTER);
-                }
-                catch (Exception e) {
-                }
-            }
-        };
-        sw.execute();
-        return pan;
-    }
-    
     protected JPanel createSearchPanel() {
         // no search properties defined in model, for "+objectDef.getName()
-        if (getModel().getSearchFromHub() != null) return null;
+    //qqqqqqq wip:
+    if (true || false) return null;
+    //    if (getModel().getSearchFromHub() != null) return null;
         final JPanel panTop = new JPanel(new BorderLayout(0,0));
         panTop.add(new JScrollPane(createSearchInputPanel()), BorderLayout.CENTER);
         panTop.setBorder(new EmptyBorder(5,5,5,5));
@@ -353,15 +310,17 @@ public class ImageStoreSearchJfc {
         lbl.setBorder(new EmptyBorder(5, 10, 5, 5));
         panel.add(lbl, BorderLayout.NORTH);
     
-        final Hub<ImageStore> hub = getHub();
+        final Hub<ImageStore> hub = getModel().getSearchResults();
         OATable table = createReadOnlyTable(hub);
         OATableScrollPane spTable = new OATableScrollPane(table, 1);
         panel.add(spTable, BorderLayout.CENTER);
     
         if (!bMultiSelect) {
             JPanel pan = new JPanel(new GridLayout(1, 0, 5, 0));
-            pan.add(createGotoEditButton(getModel().getHub()));
-            pan.add(createSelectOneButton(hub));
+            pan.add(createGotoEditButton(getModel().getModel().getHub()));
+    //qqqqqqq WIP:
+            final OAButton cmdSelect = createSelectOneButton(model.getSearchResults());
+            pan.add(cmdSelect);
             pan.add(createCancelButton());
             JPanel panx = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
             panx.add(pan);
@@ -370,8 +329,7 @@ public class ImageStoreSearchJfc {
             table.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, false), cmdName);
             table.getActionMap().put(cmdName, new AbstractAction() {
                 public void actionPerformed(ActionEvent e) {
-                    ImageStore imageStore = hub.getAO();
-                    if (imageStore != null) onSelect(imageStore, hub);
+                    if  (cmdSelect.isEnabled()) cmdSelect.doClick();
                 }
             });
             panel.add(panx, BorderLayout.SOUTH);
@@ -426,7 +384,8 @@ public class ImageStoreSearchJfc {
         cmdReset.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                onReset();
+                getModel().clearSearchValues();
+                getModel().clearResults();
             }
         });
         OAButton.setup(cmdReset);
@@ -439,7 +398,7 @@ public class ImageStoreSearchJfc {
         OATable table = new OATable(hubx) {
             @Override
             public void onDoubleClick() {
-                if (ImageStoreSearchJfc.this.getModel().getMultiSelectHub() != hubImageStore) {
+                if (ImageStoreSearchJfc.this.getModel().getModel().getMultiSelectHub() != hubImageStore) {
                     ImageStore imageStore = hubImageStore.getAO();
                     if (imageStore != null) onSelect(imageStore, hubImageStore);
                 }
@@ -450,8 +409,8 @@ public class ImageStoreSearchJfc {
         table.setAllowSorting(true);
         table.addCounterColumn();
     
-        if (bMultiSelect && getModel().getMultiSelectHub() != hubImageStore) {
-            table.addSelectionColumn(getModel().getMultiSelectHub(), "Select", 5);
+        if (bMultiSelect && getModel().getModel().getMultiSelectHub() != hubImageStore) {
+            table.addSelectionColumn(getModel().getModel().getMultiSelectHub(), "Select", 5);
         }
         createTableColumns(table);
         table.setPreferredSize(8, 3, true);
@@ -473,19 +432,13 @@ public class ImageStoreSearchJfc {
         return cmd;
     }
     public JButton createSelectManyButton() {
-        URL url = OAButton.class.getResource("icons/add.gif");
-        if (url == null) return null;
-        Icon icon = new ImageIcon(url);
-        JButton cmd = new JButton("Ok", icon);
-        new ButtonController(getModel().getMultiSelectHub(), cmd, OAButton.HubIsNotEmpty, ButtonCommand.Other);
-        
-        cmd.setToolTipText("Add selected ImageStores");
-        cmd.addActionListener(new ActionListener() {
+        OAButton cmd = new OAButton(getModel().getModel().getMultiSelectHub(), "Select", OAButton.SELECT) {
             @Override
-            public void actionPerformed(ActionEvent e) {
-                onSelect(getModel().getMultiSelectHub());
+            public void afterActionPerformed() {
+                onSelect(ImageStoreSearchJfc.this.getModel().getModel().getMultiSelectHub());
             }
-        });
+        };
+        cmd.setToolTipText("Add selected ImageStoress");
         OAButton.setup(cmd);
         cmd.setFocusPainted(true);
         return cmd;
@@ -499,7 +452,7 @@ public class ImageStoreSearchJfc {
     }
     public OAButton createRemoveAllButton(Hub<ImageStore> hub) {
         OAButton cmd = new OAButton(hub, "Remove All", OAButton.SelectHubIsNotEmpty, OAButton.REMOVE);
-        cmd.setMultiSelectHub(getModel().getMultiSelectHub());
+        cmd.setMultiSelectHub(getModel().getModel().getMultiSelectHub());
         cmd.setup();
         cmd.setToolTipText("Remove all ImageStores from the select list");
         return cmd;
@@ -566,14 +519,20 @@ public class ImageStoreSearchJfc {
         Component compx = dialog.getParent();
         if (compx != null) dialog.setLocationRelativeTo(compx);
         
-        dialog.addWindowListener(new WindowAdapter() {
+        dialog.addComponentListener(new ComponentAdapter() {
+            boolean bOpened;
             @Override
-            public void windowActivated(WindowEvent e) {
+            public void componentShown(ComponentEvent e) {
                 ImageStoreSearchJfc.this.bSelected = false;
-                onShowDialog();
+                if (!bOpened) {
+                    bOpened = true;
+                    onShowDialog();
+                }
             }
             @Override
-            public void windowClosing(WindowEvent e) {
+            public void componentHidden(ComponentEvent e) {
+                if (!bOpened) return;
+                bOpened = false;
                 if (!ImageStoreSearchJfc.this.bSelected) {
                     ImageStoreSearchJfc.this.onCancel();
                 }
@@ -589,30 +548,22 @@ public class ImageStoreSearchJfc {
     protected void onHideDialog() {
     }
     
-    
-    protected void onReset() {
-        getHub().cancelSelect();
-        getHub().clear();
-        getModel().getImageStoreSearch().reset();
+    protected void onSelect() {
+        bSelected = true;
+        getModel().cancelSelect();
+        if (dialog != null) dialog.setVisible(false);
     }
     
     protected void onSelect(ImageStore imageStore, Hub<ImageStore> hubFrom) {
-        imageStoreSelected = imageStore;
-        bSelected = true;
-        getHub().cancelSelect();
-        getModel().onSelect(imageStore, hubFrom);
-        if (dialog != null) dialog.setVisible(false);
+        onSelect();
     }
     protected void onSelect(Hub<ImageStore> hub) {
-        bSelected = true;
-        getHub().cancelSelect();
-        getModel().onSelect(hub); 
-        if (dialog != null) dialog.setVisible(false);
+        onSelect();
     }
     protected void onCancel() {
         bSelected = false;
         imageStoreSelected = null;
-        getHub().cancelSelect();
+        getModel().cancelSelect();
         if (dialog != null) dialog.setVisible(false);
     }
     
@@ -630,7 +581,7 @@ public class ImageStoreSearchJfc {
         final OAWaitDialog dlgWait = new OAWaitDialog(SwingUtilities.getWindowAncestor(compFrom)) {
             @Override
             protected void onCancel() {
-                getHub().cancelSelect();
+                getModel().cancelSelect();
             }
         };
         dlgWait.setStatus("Selecting ImageStores ... please wait ...");
@@ -639,13 +590,13 @@ public class ImageStoreSearchJfc {
         SwingWorker<Void, Void> sw = new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() throws Exception {
-                getModel().performSearch();
+                ImageStoreSearchJfc.this.performSearch();
                 for (int i=0;;i+=50) {
                     if (dlgWait.wasCancelled()) {
-                        getHub().cancelSelect();
+                        getModel().cancelSelect();
                         break;
                     }
-                    if (getHub().getAt(i) == null) break;
+                    if (getModel().getSearchResults().getAt(i) == null) break;
                 }
                 return null;
             }
@@ -665,7 +616,7 @@ public class ImageStoreSearchJfc {
         dlgWait.setVisible(true); // note: this is modal, code wont continue until search is done or cancelled.
         if (dlgWait.wasCancelled()) {
         }
-        else if (getHub().getSize() == 0) {
+        else if (getModel().getSearchResults().getSize() == 0) {
             String msg = "No ImageStores were found.";
             try {
                 sw.get();
@@ -682,7 +633,7 @@ public class ImageStoreSearchJfc {
         }
         else {
             int max = getModel().getImageStoreSearch().getMaxResults();
-            if (max > 0 && getHub().getSize() == max) {
+            if (max > 0 && getModel().getSearchResults().getSize() == max) {
                 String msg = "Selected the first (max="+max+") Image Stores.";
                 JOptionPane.showMessageDialog(SwingUtilities.getWindowAncestor(compFrom),
                     msg, "ImageStore Search",
@@ -690,11 +641,11 @@ public class ImageStoreSearchJfc {
                 );
             }
             if (!bShowResults) {
-                onSelect(getHub());
+                onSelect(getModel().getSearchResults());
                 getDialog().setVisible(false);
             }
             else {
-                if (!bMultiSelect && getHub().getSize() == 1) getHub().setPos(0);
+                if (!bMultiSelect && getModel().getSearchResults().getSize() == 1) getModel().getSearchResults().setPos(0);
                 if (compFrom != null) compFrom.requestFocusInWindow();
             }
         }

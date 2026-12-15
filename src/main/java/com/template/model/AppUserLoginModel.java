@@ -4,12 +4,18 @@ package com.template.model;
 import java.util.logging.*;
 import com.viaoa.object.*;
 import com.viaoa.runtime.OARuntime;
+import com.viaoa.hub.copy.HubCopy;
+import com.viaoa.hub.detail.HubRoot;
+import com.viaoa.hub.filter.HubFilter;
+import com.viaoa.hub.view.*;
+import com.viaoa.hub.util.*;
 import com.viaoa.annotation.*;
 import com.viaoa.hub.*;
-import com.viaoa.hub.copy.HubCopy;
-import com.viaoa.hub.view.HubCombined;
-import com.viaoa.metadata.OALinkInfo;
-import com.viaoa.metadata.OAObjectModel;
+import com.viaoa.hub.auto.*;
+import com.viaoa.hub.merge.*;
+import com.viaoa.hub.copy.*;
+import com.viaoa.hub.view.*;
+import com.viaoa.metadata.*;
 import com.viaoa.filter.*;
 import com.viaoa.datasource.*;
 
@@ -22,135 +28,86 @@ import com.template.model.filter.*;
 import com.template.delegate.ModelDelegate;
 import com.template.resource.Resource;
 
-public class AppUserLoginModel extends OAObjectModel {
+public class AppUserLoginModel extends OAObjectModel<AppUserLogin> {
     private static Logger LOG = Logger.getLogger(AppUserLoginModel.class.getName());
     
-    // Hubs
-    protected Hub<AppUserLogin> hub;
-    // selected appUserLogins
-    protected Hub<AppUserLogin> hubMultiSelect;
-    // detail hubs
-    protected Hub<AppUser> hubAppUser;
-    protected Hub<AppServer> hubAppServers;
-    protected Hub<AppUserError> hubAppUserErrors;
-    protected Hub<Report> hubReports;
     
-    // AddHubs used for references
-    protected Hub<AppUser> hubAppUserSelectFrom;
-    
-    // ObjectModels
     protected AppUserModel modelAppUser;
     protected AppServerModel modelAppServers;
     protected AppUserErrorModel modelAppUserErrors;
     protected ReportModel modelReports;
     
-    // selectFrom
-    protected AppUserModel modelAppUserSelectFrom;
-    
-    // SearchModels used for references
-    protected AppServerSearchModel modelAppServersSearch;
-    protected ReportSearchModel modelReportsSearch;
+    public AppUserLoginModel(OAModelWiring<AppUserLogin> modelWiring) {
+        super(modelWiring);
+    }
     
     public AppUserLoginModel() {
+        super(AppUserLogin.class);
+    }
+    
+    public AppUserLoginModel(AppUserLogin appUserLogin) {
+        super(appUserLogin);
+    }
+    
+    public AppUserLoginModel(Hub<AppUserLogin> hub) {
+        super(AppUserLogin.class, hub);
+    }
+    
+    public AppUserLoginModel(Hub<?> hubFrom, String linkName) {
+        super(AppUserLogin.class, hubFrom, linkName);
+    }
+    
+    public AppUserLoginModel(Hub<?> hubFrom, String linkName, Hub<AppUserLogin> hubChoices) {
+        super(AppUserLogin.class, hubFrom, linkName, hubChoices);
+    }
+    
+    public AppUserLoginModel(OAObjectModel<?> modelFrom, String linkName) {
+        super(modelFrom, linkName);
+    }
+    
+    public AppUserLoginModel(OAObjectModel<?> modelFrom, String linkName, Hub<AppUserLogin> hubChoices) {
+        super(modelFrom, linkName, hubChoices);
+    }
+    
+    @Override
+    protected void init() {
+        super.init();
         setDisplayName("App User Login");
         setPluralDisplayName("App User Logins");
     }
     
-    public AppUserLoginModel(Hub<AppUserLogin> hubAppUserLogin) {
-        this();
-        if (hubAppUserLogin != null) {
-        	OARuntime.oa().internal().hubs().data().setObjectClass(hubAppUserLogin, AppUserLogin.class);
-        }
-        this.hub = hubAppUserLogin;
-    }
-    public AppUserLoginModel(AppUserLogin appUserLogin) {
-        this();
-        getHub().add(appUserLogin);
-        getHub().setPos(0);
-    }
-    
-    public Hub<AppUserLogin> getContextHub() {
-        return getHub();
-    }
-    
-    public Hub<AppUser> getAppUserHub() {
-        if (hubAppUser != null) return hubAppUser;
-        // this is the owner, use detailHub
-        hubAppUser = getHub().getDetailHub(AppUserLogin.P_AppUser);
-        return hubAppUser;
-    }
-    public Hub<AppServer> getAppServers() {
-        // createMethod=false, used by getAppServersSearchModel() for searches
-        if (hubAppServers != null) return hubAppServers;
-        hubAppServers = new Hub<AppServer>(AppServer.class);
-        hubAppServers.setSelectWhereHub(getHub(), AppUserLogin.P_AppServers);
-        getHub().onChangeAO(hubEvent -> hubAppServers.clear());
-        return hubAppServers;
-    }
-    public Hub<AppUserError> getAppUserErrors() {
-        if (hubAppUserErrors == null) {
-            hubAppUserErrors = getHub().getDetailHub(AppUserLogin.P_AppUserErrors);
-        }
-        return hubAppUserErrors;
-    }
-    public Hub<Report> getReports() {
-        if (hubReports == null) {
-            hubReports = getHub().getDetailHub(AppUserLogin.P_Reports);
-        }
-        return hubReports;
-    }
-    public Hub<AppUser> getAppUserSelectFromHub() {
-        if (hubAppUserSelectFrom != null) return hubAppUserSelectFrom;
-        hubAppUserSelectFrom = new Hub<AppUser>(AppUser.class);
-        Hub<AppUser> hubAppUserSelectFrom1 = ModelDelegate.getAppUsers().createSharedHub();
-        HubCombined<AppUser> hubCombined = new HubCombined(hubAppUserSelectFrom, hubAppUserSelectFrom1, getAppUserHub());
-        hubAppUserSelectFrom.setLinkHub(getHub(), AppUserLogin.P_AppUser); 
-        return hubAppUserSelectFrom;
-    }
     public AppUserLogin getAppUserLogin() {
         return getHub().getAO();
     }
     
-    public Hub<AppUserLogin> getHub() {
-        if (hub == null) {
-            hub = new Hub<AppUserLogin>(AppUserLogin.class);
-        }
-        return hub;
-    }
-    
-    public Hub<AppUserLogin> getMultiSelectHub() {
-        if (hubMultiSelect == null) {
-            hubMultiSelect = new Hub<AppUserLogin>(AppUserLogin.class);
-        }
-        return hubMultiSelect;
-    }
-    
     public AppUserModel getAppUserModel() {
         if (modelAppUser != null) return modelAppUser;
-        modelAppUser = new AppUserModel(getAppUserHub());
+        modelAppUser = new AppUserModel(OAModelWiring.forDetailOne(this, AppUserLogin.P_AppUser, ModelDelegate.getAppUsers().createSharedHub()));
         modelAppUser.setDisplayName("App User");
         modelAppUser.setPluralDisplayName("App Users");
         modelAppUser.setForJfc(getForJfc());
         modelAppUser.setAllowNew(false);
         modelAppUser.setAllowSave(true);
         modelAppUser.setAllowAdd(false);
+        modelAppUser.setAllowMove(false);
         modelAppUser.setAllowRemove(false);
-        modelAppUser.setAllowClear(false);
         modelAppUser.setAllowDelete(false);
         modelAppUser.setAllowSearch(false);
-        modelAppUser.setAllowHubSearch(false);
-        modelAppUser.setAllowGotoEdit(false);
-        OALinkInfo li = OARuntime.oa().internal().hubs().detail().getLinkInfoFromDetailToMaster(getContextHub());
-        modelAppUser.setCreateUI(li == null || !AppUserLogin.P_AppUser.equalsIgnoreCase(li.getName()) );
+        modelAppUser.setAllowHubSearch(true);
+        modelAppUser.setAllowGotoEdit(true);
         modelAppUser.setViewOnly(getViewOnly());
-        // call AppUserLogin.appUserModelCallback(AppUserModel) to be able to customize this model
-        OARuntime.oa().internal().objects().rules().onObjectCallbackModel(AppUserLogin.class, AppUserLogin.P_AppUser, modelAppUser);
-    
+        modelAppUser.setAllowTableFilter(true);
+        modelAppUser.setAllowTableSorting(true);
+        modelAppUser.setAllowCut(false);
+        modelAppUser.setAllowCopy(false);
+        modelAppUser.setAllowPaste(false);
+        modelAppUser.setAllowMultiSelect(false);
+        modelAppUser.performCallback();
         return modelAppUser;
     }
     public AppServerModel getAppServersModel() {
         if (modelAppServers != null) return modelAppServers;
-        modelAppServers = new AppServerModel(getAppServers());
+        modelAppServers = new AppServerModel(OAModelWiring.forDetailMany(this, AppUserLogin.P_AppServers));
         modelAppServers.setDisplayName("App Server");
         modelAppServers.setPluralDisplayName("App Servers");
         modelAppServers.setForJfc(getForJfc());
@@ -172,19 +129,15 @@ public class AppUserLoginModel extends OAObjectModel {
         modelAppServers.setAllowCopy(false);
         modelAppServers.setAllowCut(false);
         modelAppServers.setAllowPaste(false);
-        // call AppUserLogin.appServersModelCallback(AppServerModel) to be able to customize this model
-        OARuntime.oa().internal().objects().rules().onObjectCallbackModel(AppUserLogin.class, AppUserLogin.P_AppServers, modelAppServers);
-    
+        modelAppServers.performCallback();
         return modelAppServers;
     }
     public AppUserErrorModel getAppUserErrorsModel() {
         if (modelAppUserErrors != null) return modelAppUserErrors;
-        modelAppUserErrors = new AppUserErrorModel(getAppUserErrors());
+        modelAppUserErrors = new AppUserErrorModel(OAModelWiring.forDetailMany(this, AppUserLogin.P_AppUserErrors));
         modelAppUserErrors.setDisplayName("App User Error");
         modelAppUserErrors.setPluralDisplayName("App User Errors");
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getAppUserErrors())) {
-            modelAppUserErrors.setCreateUI(false);
-        }
+        if (modelAppUserErrors.isFromSameMaster()) modelAppUserErrors.setCreateUI(false);
         modelAppUserErrors.setForJfc(getForJfc());
         modelAppUserErrors.setAllowNew(true);
         modelAppUserErrors.setAllowSave(true);
@@ -204,19 +157,15 @@ public class AppUserLoginModel extends OAObjectModel {
         modelAppUserErrors.setAllowCopy(false);
         modelAppUserErrors.setAllowCut(false);
         modelAppUserErrors.setAllowPaste(false);
-        // call AppUserLogin.appUserErrorsModelCallback(AppUserErrorModel) to be able to customize this model
-        OARuntime.oa().internal().objects().rules().onObjectCallbackModel(AppUserLogin.class, AppUserLogin.P_AppUserErrors, modelAppUserErrors);
-    
+        modelAppUserErrors.performCallback();
         return modelAppUserErrors;
     }
     public ReportModel getReportsModel() {
         if (modelReports != null) return modelReports;
-        modelReports = new ReportModel(getReports());
+        modelReports = new ReportModel(OAModelWiring.forDetailMany(this, AppUserLogin.P_Reports));
         modelReports.setDisplayName("Report");
         modelReports.setPluralDisplayName("Reports");
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getReports())) {
-            modelReports.setCreateUI(false);
-        }
+        if (modelReports.isFromSameMaster()) modelReports.setCreateUI(false);
         modelReports.setForJfc(getForJfc());
         modelReports.setAllowNew(true);
         modelReports.setAllowSave(true);
@@ -236,56 +185,14 @@ public class AppUserLoginModel extends OAObjectModel {
         modelReports.setAllowCopy(false);
         modelReports.setAllowCut(false);
         modelReports.setAllowPaste(false);
-        // call AppUserLogin.reportsModelCallback(ReportModel) to be able to customize this model
-        OARuntime.oa().internal().objects().rules().onObjectCallbackModel(AppUserLogin.class, AppUserLogin.P_Reports, modelReports);
-    
+        modelReports.performCallback();
         return modelReports;
     }
     
-    public AppUserModel getAppUserSelectFromModel() {
-        if (modelAppUserSelectFrom != null) return modelAppUserSelectFrom;
-        modelAppUserSelectFrom = new AppUserModel(getAppUserSelectFromHub());
-        modelAppUserSelectFrom.setDisplayName("App User");
-        modelAppUserSelectFrom.setPluralDisplayName("App Users");
-        modelAppUserSelectFrom.setForJfc(getForJfc());
-        modelAppUserSelectFrom.setAllowNew(false);
-        modelAppUserSelectFrom.setAllowSave(true);
-        modelAppUserSelectFrom.setAllowAdd(false);
-        modelAppUserSelectFrom.setAllowMove(false);
-        modelAppUserSelectFrom.setAllowRemove(false);
-        modelAppUserSelectFrom.setAllowDelete(false);
-        modelAppUserSelectFrom.setAllowSearch(false);
-        modelAppUserSelectFrom.setAllowHubSearch(true);
-        modelAppUserSelectFrom.setAllowGotoEdit(true);
-        modelAppUserSelectFrom.setViewOnly(getViewOnly());
-        modelAppUserSelectFrom.setAllowNew(false);
-        modelAppUserSelectFrom.setAllowTableFilter(true);
-        modelAppUserSelectFrom.setAllowTableSorting(true);
-        modelAppUserSelectFrom.setAllowCut(false);
-        modelAppUserSelectFrom.setAllowCopy(false);
-        modelAppUserSelectFrom.setAllowPaste(false);
-        modelAppUserSelectFrom.setAllowMultiSelect(false);
-        return modelAppUserSelectFrom;
-    }
-    public AppServerSearchModel getAppServersSearchModel() {
-        if (modelAppServersSearch != null) return modelAppServersSearch;
-        modelAppServersSearch = new AppServerSearchModel(getAppServers()); // createMethod=false, directly uses hub
-        return modelAppServersSearch;
-    }
-    public ReportSearchModel getReportsSearchModel() {
-        if (modelReportsSearch != null) return modelReportsSearch;
-        modelReportsSearch = new ReportSearchModel();
-        return modelReportsSearch;
-    }
-    
-    public HubCopy<AppUserLogin> createHubCopy() {
-        Hub<AppUserLogin> hubAppUserLoginx = new Hub<>(AppUserLogin.class);
-        HubCopy<AppUserLogin> hc = new HubCopy<>(getHub(), hubAppUserLoginx, true);
-        return hc;
-    }
-    public AppUserLoginModel createCopy() {
-        AppUserLoginModel mod = new AppUserLoginModel(createHubCopy().getHub());
-        return mod;
+    @Override
+    public AppUserLoginSearchModel getSearchModel() {
+        if (searchModel == null) searchModel =  new AppUserLoginSearchModel(this);
+        return (AppUserLoginSearchModel) searchModel;
     }
 }
 

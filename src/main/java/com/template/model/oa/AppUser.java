@@ -6,18 +6,21 @@ import java.util.logging.*;
 import java.sql.*;
 import com.viaoa.object.*;
 import com.viaoa.hub.*;
+import com.viaoa.schedule.*;
 import com.viaoa.annotation.*;
+import com.viaoa.lang.*;
 import com.viaoa.callback.OAObjectCallback;
-import com.viaoa.datetime.OADate;
 import com.template.delegate.oa.*;
 import com.template.model.oa.filter.*;
 import com.template.model.oa.propertypath.*;
+import com.viaoa.datetime.OADate;
  
 @OAClass(
     lowerName = "appUser",
     pluralName = "AppUsers",
     shortName = "au",
     displayName = "App User",
+    isModelUserClass = true,
     isLookup = true,
     isPreSelect = true,
     displayProperty = "displayName",
@@ -114,7 +117,7 @@ public class AppUser extends OAObject {
         firePropertyChange(P_Password, old, this.password);
     }
 
-    @OAProperty(lowerName = "admin", displayLength = 5)
+    @OAProperty(lowerName = "admin", trackPrimitiveNull = false, displayLength = 5)
     @OAColumn(name = "Admin", sqlType = java.sql.Types.BOOLEAN)
     public boolean getAdmin() {
         return admin;
@@ -129,7 +132,7 @@ public class AppUser extends OAObject {
         firePropertyChange(P_Admin, old, this.admin);
     }
 
-    @OAProperty(lowerName = "superAdmin", displayName = "Super Admin", displayLength = 5, uiColumnLength = 11)
+    @OAProperty(lowerName = "superAdmin", displayName = "Super Admin", isTransient = true, trackPrimitiveNull = false, displayLength = 5, uiColumnLength = 11)
     public boolean getSuperAdmin() {
         return superAdmin;
     }
@@ -150,7 +153,7 @@ public class AppUser extends OAObject {
         }
     }
 
-    @OAProperty(lowerName = "editProcessed", displayName = "Edit Processed", displayLength = 5)
+    @OAProperty(lowerName = "editProcessed", displayName = "Edit Processed", trackPrimitiveNull = false, displayLength = 5)
     @OAColumn(name = "EditProcessed", sqlType = java.sql.Types.BOOLEAN)
     public boolean getEditProcessed() {
         return editProcessed;
@@ -279,9 +282,7 @@ public class AppUser extends OAObject {
         this.loginId = rs.getString(2);
         this.password = rs.getString(3);
         this.admin = rs.getBoolean(4);
-        setPrimitiveNull(P_Admin, rs.wasNull());
         this.editProcessed = rs.getBoolean(5);
-        setPrimitiveNull(P_EditProcessed, rs.wasNull());
         this.firstName = rs.getString(6);
         this.lastName = rs.getString(7);
         java.sql.Date date;

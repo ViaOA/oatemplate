@@ -6,12 +6,15 @@ import java.util.logging.*;
 import java.sql.*;
 import com.viaoa.object.*;
 import com.viaoa.hub.*;
+import com.viaoa.schedule.*;
 import com.viaoa.annotation.*;
-import com.viaoa.datetime.OADate;
-import com.viaoa.datetime.OADateTime;
+import com.viaoa.lang.*;
+import com.viaoa.callback.OAObjectCallback;
 import com.template.delegate.oa.*;
 import com.template.model.oa.filter.*;
 import com.template.model.oa.propertypath.*;
+import com.viaoa.datetime.OADateTime;
+import com.viaoa.datetime.OADate;
  
 @OAClass(
     lowerName = "appUserError",
@@ -187,8 +190,8 @@ public class AppUserError extends OAObject {
         date = rs.getDate(5);
         if (date != null) this.reviewed = new OADate(date);
         this.reviewNote = rs.getString(6);
-        int appUserLoginFkey = rs.getInt(7);
-        setFkeyProperty(P_AppUserLogin, rs.wasNull() ? null : appUserLoginFkey);
+        int appUserLoginId = rs.getInt(7);
+        setFkeyProperty(P_AppUserLoginId, rs.wasNull() ? null : appUserLoginId);
 
         this.changedFlag = false;
         this.newFlag = false;

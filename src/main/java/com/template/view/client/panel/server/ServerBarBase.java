@@ -13,7 +13,10 @@ import com.template.model.oa.propertypath.*;
 import com.template.resource.Resource;
 import com.template.view.oa.*;
 import com.viaoa.hub.*;
+import com.viaoa.hub.merge.*;
+import com.viaoa.runtime.*;
 import com.viaoa.jfc.*;
+import com.viaoa.metadata.OAModelWiring;
 
 public class ServerBarBase {
     private static Logger LOG = Logger.getLogger(ServerBarBase.class.getName());
@@ -50,10 +53,11 @@ public class ServerBarBase {
         getTree();
         OATreeTitleNode ttNode;
     
-        // appServer - AppServer - 
+        // appServer - AppServer
         Hub<AppServer> hubAppServer = ModelDelegate.getCreateOneAppServerHub().createSharedHub();
-        // HubAODelegate.keepActiveObject(hubAppServer);  // createOne=true, auto set active object
-        AppServerJfc jfcAppServer = new AppServerJfc(hubAppServer) {
+        OARuntime.oa(AppServer.class).internal().hubs().ao().keepActiveObject(hubAppServer);  // createOne=true, auto set active object
+        AppServerModel modelAppServer = new AppServerModel(hubAppServer);
+        AppServerJfc jfcAppServer = new AppServerJfc(modelAppServer) {
             JPanel panx;
             @Override
             public void showCardPanel(final String name) {
@@ -92,26 +96,27 @@ public class ServerBarBase {
                 super.onShowEditPanel();  // only one object, need to show editor
             }
         };
-        jfcAppServer.getModel().setPluralDisplayName("AppServer");
-        jfcAppServer.getModel().setAllowAdd(false);
-        jfcAppServer.getModel().setAllowDownload(true);
-        jfcAppServer.getModel().setAllowRemove(false);
-        jfcAppServer.getModel().setAllowSearch(false);
+        modelAppServer.setPluralDisplayName("AppServer");
+        modelAppServer.setAllowAdd(false);
+        modelAppServer.setAllowDownload(true);
+        modelAppServer.setAllowRemove(false);
+        modelAppServer.setAllowSearch(false);
         // createOne=true
-        jfcAppServer.getModel().setAllowDelete(false);
-        jfcAppServer.getModel().setAllowClear(false);
-        jfcAppServer.getModel().setAllowCut(false);
-        jfcAppServer.getModel().setAllowPaste(false);
-        jfcAppServer.getModel().setAllowGotoList(false);
-        jfcAppServer.getModel().setAllowNew(false);
+        modelAppServer.setAllowDelete(false);
+        modelAppServer.setAllowClear(false);
+        modelAppServer.setAllowCut(false);
+        modelAppServer.setAllowPaste(false);
+        modelAppServer.setAllowGotoList(false);
+        modelAppServer.setAllowNew(false);
         ttNode = jfcAppServer.getTreeTitleNode();
         tree.add(ttNode);
         ttNode.add(jfcAppServer.getTreeNode());
         cardPanel.add(new JLabel("loading AppServer ...", Resource.getJarIcon("wait.png"), JLabel.CENTER), CARD_appServer);
     
-        // AppUsers - App Users - 
+        // AppUsers - App Users
         Hub<AppUser> hubAppUser = ModelDelegate.getAppUsers().createSharedHub();
-        AppUserJfc jfcAppUser = new AppUserJfc(hubAppUser) {
+        AppUserModel modelAppUser = new AppUserModel(hubAppUser);
+        AppUserJfc jfcAppUser = new AppUserJfc(modelAppUser) {
             JPanel panx;
             @Override
             public void showCardPanel(final String name) {
@@ -146,20 +151,21 @@ public class ServerBarBase {
                 sw.execute();
             }
         };
-        jfcAppUser.getModel().setPluralDisplayName("App Users");
-        jfcAppUser.getModel().setAllowAdd(false);
-        jfcAppUser.getModel().setAllowDownload(true);
-        jfcAppUser.getModel().setAllowRemove(false);
-        jfcAppUser.getModel().setAllowSearch(false);
-        jfcAppUser.getModel().setAllowNew(true);
+        modelAppUser.setPluralDisplayName("App Users");
+        modelAppUser.setAllowAdd(false);
+        modelAppUser.setAllowDownload(true);
+        modelAppUser.setAllowRemove(false);
+        modelAppUser.setAllowSearch(false);
+        modelAppUser.setAllowNew(true);
         ttNode = jfcAppUser.getTreeTitleNode();
         tree.add(ttNode);
         ttNode.add(jfcAppUser.getTreeNode());
         cardPanel.add(new JLabel("loading App Users ...", Resource.getJarIcon("wait.png"), JLabel.CENTER), CARD_AppUsers);
     
-        // AppUserLogins - Last Day User Logins - 
+        // AppUserLogins - Last Day User Logins
         Hub<AppUserLogin> hubAppUserLogin = ModelDelegate.getAppUserLogins().createSharedHub();
-        AppUserLoginJfc jfcAppUserLogin = new AppUserLoginJfc(hubAppUserLogin) {
+        AppUserLoginModel modelAppUserLogin = new AppUserLoginModel(hubAppUserLogin);
+        AppUserLoginJfc jfcAppUserLogin = new AppUserLoginJfc(modelAppUserLogin) {
             JPanel panx;
             @Override
             public void showCardPanel(final String name) {
@@ -194,24 +200,25 @@ public class ServerBarBase {
                 sw.execute();
             }
         };
-        jfcAppUserLogin.getModel().setPluralDisplayName("Last Day User Logins");
-        jfcAppUserLogin.getModel().setAllowAdd(false);
-        jfcAppUserLogin.getModel().setAllowDownload(true);
-        jfcAppUserLogin.getModel().setAllowRemove(false);
-        jfcAppUserLogin.getModel().setAllowSearch(false);
+        modelAppUserLogin.setPluralDisplayName("Last Day User Logins");
+        modelAppUserLogin.setAllowAdd(false);
+        modelAppUserLogin.setAllowDownload(true);
+        modelAppUserLogin.setAllowRemove(false);
+        modelAppUserLogin.setAllowSearch(false);
         // AppUserLogin isProcessed=true
-        // jfcAppUserLogin.getModel().setAllowDelete(false);
-        jfcAppUserLogin.getModel().setAllowClear(false);
-        jfcAppUserLogin.getModel().setAllowCut(false);
-        jfcAppUserLogin.getModel().setAllowPaste(false);
-        jfcAppUserLogin.getModel().setAllowNew(true);
+        // modelAppUserLogin.setAllowDelete(false);
+        modelAppUserLogin.setAllowClear(false);
+        modelAppUserLogin.setAllowCut(false);
+        modelAppUserLogin.setAllowPaste(false);
+        modelAppUserLogin.setAllowNew(true);
         ttNode = jfcAppUserLogin.getTreeTitleNode();
         tree.add(ttNode);
         cardPanel.add(new JLabel("loading Last Day User Logins ...", Resource.getJarIcon("wait.png"), JLabel.CENTER), CARD_AppUserLogins);
     
-        // AppUserErrors - User Errors - 
+        // AppUserErrors - User Errors
         Hub<AppUserError> hubAppUserError = ModelDelegate.getAppUserErrors().createSharedHub();
-        AppUserErrorJfc jfcAppUserError = new AppUserErrorJfc(hubAppUserError) {
+        AppUserErrorModel modelAppUserError = new AppUserErrorModel(hubAppUserError);
+        AppUserErrorJfc jfcAppUserError = new AppUserErrorJfc(modelAppUserError) {
             JPanel panx;
             @Override
             public void showCardPanel(final String name) {
@@ -246,17 +253,17 @@ public class ServerBarBase {
                 sw.execute();
             }
         };
-        jfcAppUserError.getModel().setPluralDisplayName("User Errors");
-        jfcAppUserError.getModel().setAllowAdd(false);
-        jfcAppUserError.getModel().setAllowDownload(true);
-        jfcAppUserError.getModel().setAllowRemove(false);
-        jfcAppUserError.getModel().setAllowSearch(false);
+        modelAppUserError.setPluralDisplayName("User Errors");
+        modelAppUserError.setAllowAdd(false);
+        modelAppUserError.setAllowDownload(true);
+        modelAppUserError.setAllowRemove(false);
+        modelAppUserError.setAllowSearch(false);
         // AppUserError isProcessed=true
-        // jfcAppUserError.getModel().setAllowDelete(false);
-        jfcAppUserError.getModel().setAllowClear(false);
-        jfcAppUserError.getModel().setAllowCut(false);
-        jfcAppUserError.getModel().setAllowPaste(false);
-        jfcAppUserError.getModel().setAllowNew(true);
+        // modelAppUserError.setAllowDelete(false);
+        modelAppUserError.setAllowClear(false);
+        modelAppUserError.setAllowCut(false);
+        modelAppUserError.setAllowPaste(false);
+        modelAppUserError.setAllowNew(true);
         ttNode = jfcAppUserError.getTreeTitleNode();
         tree.add(ttNode);
         cardPanel.add(new JLabel("loading User Errors ...", Resource.getJarIcon("wait.png"), JLabel.CENTER), CARD_AppUserErrors);

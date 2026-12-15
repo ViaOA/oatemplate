@@ -4,10 +4,18 @@ package com.template.model;
 import java.util.logging.*;
 import com.viaoa.object.*;
 import com.viaoa.runtime.OARuntime;
+import com.viaoa.hub.copy.HubCopy;
+import com.viaoa.hub.detail.HubRoot;
+import com.viaoa.hub.filter.HubFilter;
+import com.viaoa.hub.view.*;
+import com.viaoa.hub.util.*;
 import com.viaoa.annotation.*;
 import com.viaoa.hub.*;
-import com.viaoa.hub.copy.HubCopy;
-import com.viaoa.metadata.OAObjectModel;
+import com.viaoa.hub.auto.*;
+import com.viaoa.hub.merge.*;
+import com.viaoa.hub.copy.*;
+import com.viaoa.hub.view.*;
+import com.viaoa.metadata.*;
 import com.viaoa.filter.*;
 import com.viaoa.datasource.*;
 
@@ -20,73 +28,61 @@ import com.template.model.filter.*;
 import com.template.delegate.ModelDelegate;
 import com.template.resource.Resource;
 
-public class ReportClassModel extends OAObjectModel {
+public class ReportClassModel extends OAObjectModel<ReportClass> {
     private static Logger LOG = Logger.getLogger(ReportClassModel.class.getName());
     
-    // Hubs
-    protected Hub<ReportClass> hub;
-    // selected reportClasses
-    protected Hub<ReportClass> hubMultiSelect;
-    // detail hubs
-    protected Hub<ReportDef> hubReportDefs;
     
-    // ObjectModels
     protected ReportDefModel modelReportDefs;
     
+    public ReportClassModel(OAModelWiring<ReportClass> modelWiring) {
+        super(modelWiring);
+    }
+    
     public ReportClassModel() {
+        super(ReportClass.class);
+    }
+    
+    public ReportClassModel(ReportClass reportClass) {
+        super(reportClass);
+    }
+    
+    public ReportClassModel(Hub<ReportClass> hub) {
+        super(ReportClass.class, hub);
+    }
+    
+    public ReportClassModel(Hub<?> hubFrom, String linkName) {
+        super(ReportClass.class, hubFrom, linkName);
+    }
+    
+    public ReportClassModel(Hub<?> hubFrom, String linkName, Hub<ReportClass> hubChoices) {
+        super(ReportClass.class, hubFrom, linkName, hubChoices);
+    }
+    
+    public ReportClassModel(OAObjectModel<?> modelFrom, String linkName) {
+        super(modelFrom, linkName);
+    }
+    
+    public ReportClassModel(OAObjectModel<?> modelFrom, String linkName, Hub<ReportClass> hubChoices) {
+        super(modelFrom, linkName, hubChoices);
+    }
+    
+    @Override
+    protected void init() {
+        super.init();
         setDisplayName("Report Class");
         setPluralDisplayName("Report Classes");
     }
     
-    public ReportClassModel(Hub<ReportClass> hubReportClass) {
-        this();
-        if (hubReportClass != null) {
-        	OARuntime.oa().internal().hubs().data().setObjectClass(hubReportClass, ReportClass.class);
-        }
-        this.hub = hubReportClass;
-    }
-    public ReportClassModel(ReportClass reportClass) {
-        this();
-        getHub().add(reportClass);
-        getHub().setPos(0);
-    }
-    
-    public Hub<ReportClass> getContextHub() {
-        return getHub();
-    }
-    
-    public Hub<ReportDef> getReportDefs() {
-        if (hubReportDefs == null) {
-            hubReportDefs = getHub().getDetailHub(ReportClass.P_ReportDefs);
-        }
-        return hubReportDefs;
-    }
     public ReportClass getReportClass() {
         return getHub().getAO();
     }
     
-    public Hub<ReportClass> getHub() {
-        if (hub == null) {
-            hub = new Hub<ReportClass>(ReportClass.class);
-        }
-        return hub;
-    }
-    
-    public Hub<ReportClass> getMultiSelectHub() {
-        if (hubMultiSelect == null) {
-            hubMultiSelect = new Hub<ReportClass>(ReportClass.class);
-        }
-        return hubMultiSelect;
-    }
-    
     public ReportDefModel getReportDefsModel() {
         if (modelReportDefs != null) return modelReportDefs;
-        modelReportDefs = new ReportDefModel(getReportDefs());
+        modelReportDefs = new ReportDefModel(OAModelWiring.forDetailMany(this, ReportClass.P_ReportDefs));
         modelReportDefs.setDisplayName("Report Def");
         modelReportDefs.setPluralDisplayName("Report Defs");
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getReportDefs())) {
-            modelReportDefs.setCreateUI(false);
-        }
+        if (modelReportDefs.isFromSameMaster()) modelReportDefs.setCreateUI(false);
         modelReportDefs.setForJfc(getForJfc());
         modelReportDefs.setAllowNew(true);
         modelReportDefs.setAllowSave(true);
@@ -106,20 +102,14 @@ public class ReportClassModel extends OAObjectModel {
         modelReportDefs.setAllowCopy(false);
         modelReportDefs.setAllowCut(false);
         modelReportDefs.setAllowPaste(false);
-        // call ReportClass.reportDefsModelCallback(ReportDefModel) to be able to customize this model
-        OARuntime.oa().internal().objects().rules().onObjectCallbackModel(ReportClass.class, ReportClass.P_ReportDefs, modelReportDefs);
-    
+        modelReportDefs.performCallback();
         return modelReportDefs;
     }
     
-    public HubCopy<ReportClass> createHubCopy() {
-        Hub<ReportClass> hubReportClassx = new Hub<>(ReportClass.class);
-        HubCopy<ReportClass> hc = new HubCopy<>(getHub(), hubReportClassx, true);
-        return hc;
-    }
-    public ReportClassModel createCopy() {
-        ReportClassModel mod = new ReportClassModel(createHubCopy().getHub());
-        return mod;
+    @Override
+    public ReportClassSearchModel getSearchModel() {
+        if (searchModel == null) searchModel =  new ReportClassSearchModel(this);
+        return (ReportClassSearchModel) searchModel;
     }
 }
 

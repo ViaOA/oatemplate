@@ -19,6 +19,13 @@ import javax.swing.event.*;
 
 import com.viaoa.object.*;
 import com.viaoa.hub.*;
+import com.viaoa.hub.detail.*;
+import com.viaoa.hub.view.*;
+import com.viaoa.hub.auto.HubAutoAdd;
+import com.viaoa.datetime.*;
+import com.viaoa.lang.*;
+import com.viaoa.lang.oa.*;
+import com.viaoa.runtime.*;
 import com.viaoa.jfc.*;
 import com.viaoa.jfc.OAButton.*;
 import com.viaoa.jfc.border.*;
@@ -27,11 +34,8 @@ import com.viaoa.jfc.table.*;
 import com.viaoa.jfc.text.*;
 import com.viaoa.image.*;
 import com.viaoa.jfcapp.*;
-import com.viaoa.lang.OAArray;
-import com.viaoa.lang.OAString;
 import com.viaoa.jfc.editor.html.OAHTMLTextPane;
 import com.template.report.ApplicationReport;
-
 
 import com.template.model.*;
 import com.template.model.search.*;
@@ -291,7 +295,6 @@ public class ReportJfcBase implements OAModelJfcInterface {
             @Override
             public void objectSelected(Object obj) {
                 super.objectSelected(obj);
-                ReportJfcBase.this.getCardPanel();
                 ReportJfcBase.this.onShowEditPanel();
             }
             @Override
@@ -381,10 +384,11 @@ public class ReportJfcBase implements OAModelJfcInterface {
         if (!getModel().getAllowSearch()) return null;
         OAMenuItem mi = new OAMenuItem(getHub(), getModel().getDisplayName() + " search ...", Resource.getJarIcon("search.gif"), OAButton.SEARCH) {
             @Override
-            public Object getSearchObject() {
-                Report report = ReportJfcBase.this.onSearch();
-                return report;
+            protected boolean onActionPerformed() throws Exception {
+                ReportJfcBase.this.onSearch();
+                return true;
             }
+    
             @Override
             public void afterActionPerformed() {
                 super.afterActionPerformed();
@@ -1223,11 +1227,12 @@ public class ReportJfcBase implements OAModelJfcInterface {
         boolean bAllow = getModel().getAllowSearch();
         if (!bAllow && !bForSuperUser) return null;
         OAButton cmd = new OAButton(getHub(), getModel().getDisplayName() + " search ...", Resource.getJarIcon("search.gif"), OAButton.SEARCH) {
-            @Override
-            public Object getSearchObject() {
-                Report report = ReportJfcBase.this.onSearch();
-                return report;
-            }
+        @Override
+        protected boolean onActionPerformed() throws Exception {
+            ReportJfcBase.this.onSearch();
+            return true;
+        }
+    
             @Override
             public void afterActionPerformed() {
                 super.afterActionPerformed();
@@ -1632,7 +1637,7 @@ public class ReportJfcBase implements OAModelJfcInterface {
         boolean b = true;
         Hub h;
         if (b) {
-            cmd = new OAButton(getModel().getReportDefHub(), OAButton.CLEARAO);
+            cmd = new OAButton(getModel().getReportDefModel().getHub(), OAButton.CLEARAO);
             cmd.setText("Clear");
             ((OAButton)cmd).getController().setViewOnly(getModel().getViewOnly());
             mscmd.addButton(cmd);
@@ -1671,12 +1676,12 @@ public class ReportJfcBase implements OAModelJfcInterface {
     }
     public ReportDefJfc getReportDefJfc() {
         if (jfcReportDef != null) return jfcReportDef;
-        jfcReportDef = new ReportDefJfc(getModel().getReportDefSelectFromModel()) {
+        jfcReportDef = new ReportDefJfc(getModel().getReportDefModel()) {
             @Override
             protected ReportDefSearchJfc getSearchJfc() {
                 if (jfcSearch != null) return jfcSearch;
-                ReportJfcBase.this.getModel().getReportDefSearchModel().getReportDefSearch().setMaxResults(1000);
-                jfcSearch = new ReportDefSearchJfc(ReportJfcBase.this.getModel().getReportDefSearchModel());
+                ReportJfcBase.this.getModel().getReportDefModel().getSearchModel().getReportDefSearch().setMaxResults(1000);
+                jfcSearch = new ReportDefSearchJfc(ReportJfcBase.this.getModel().getReportDefModel().getSearchModel());
                 return jfcSearch;
             }
         };
@@ -1701,6 +1706,7 @@ public class ReportJfcBase implements OAModelJfcInterface {
         if (getTabbedPane().getTabCount() > 0) {
             getTabbedPane().setSelectedIndex(0);
         }
+        getModel().shareContext();
     }
     protected void onDoubleClickTreeNode() {
         if (getModel().getAllowGotoEdit()) {
@@ -1710,16 +1716,14 @@ public class ReportJfcBase implements OAModelJfcInterface {
     
     // Inner Search
     public ReportSearchJfc getSearchHubJfc() {
-        if (jfcSearchHub != null) return jfcSearchHub;
-        ReportSearchModel modelSearch = new ReportSearchModel();
-        modelSearch.setSearchFromHub(getHub());
-        jfcSearchHub = new ReportSearchJfc(modelSearch, true, getModel().getAllowMultiSelect()) {
+        if (jfcSearchHub != null) return jfcSearchHub; 
+        jfcSearchHub = new ReportSearchJfc(model.getSearchModel(), true, getModel().getAllowMultiSelect()) {
             @Override
-            public JPanel createSearchFromPanel() {
-                return null;
+            public void performSearch() {
+                getModel().performSearch(true);
             }
             @Override
-            public JPanel createSearchTreePanel() {
+            public JPanel createSearchFromPanel() {
                 return null;
             }
         };
@@ -1727,24 +1731,6 @@ public class ReportJfcBase implements OAModelJfcInterface {
     }
     protected void onHubSearch() {
         getSearchHubJfc().getDialog().setVisible(true);
-        if (!getSearchHubJfc().wasSelected()) return;
-        if (getModel().getAllowMultiSelect()) {
-            getModel().getMultiSelectHub().clear();
-            for (Report report : getSearchHubJfc().getModel().getMultiSelectHub()) {
-                if (getHub().contains(report)) {
-                    getModel().getMultiSelectHub().add(report);
-                }
-            }
-            getHub().setAO(getModel().getMultiSelectHub().getAt(0));
-        }
-        else {
-            Report report = getSearchHubJfc().getSelected();
-            if (report != null) {
-                if (getHub().contains(report)) {
-                    getHub().setAO(report);
-                }
-            }
-        }
     }
     // Search
     protected ReportSearchJfc getSearchJfc() {
@@ -1753,13 +1739,12 @@ public class ReportJfcBase implements OAModelJfcInterface {
         }
         return jfcSearch;
     }
-    protected Report onSearch() {
+    
+    protected void onSearch() {
         getSearchJfc().getModel().beforeInput();
         getSearchJfc().getDialog().setVisible(true);
-        Report report = null;
-        if (getSearchJfc().wasSelected()) report = getSearchJfc().getSelected();
-        return report;
     }
+    
     // Add
     protected ReportSearchJfc getAddJfc() {
         if (jfcAdd == null) {
@@ -1770,10 +1755,6 @@ public class ReportJfcBase implements OAModelJfcInterface {
     protected void onAdd() {
         getAddJfc().getDialog().setVisible(true);
         if (!getAddJfc().wasSelected()) return;
-        Report report = getAddJfc().getSelected();
-        if (report == null) return;
-        getHub().add(report);
-        getHub().setAO(report);
     }
     
     
@@ -1787,7 +1768,7 @@ public class ReportJfcBase implements OAModelJfcInterface {
         TestDelegate td = new TestDelegate();
         td.createSampleData(null);
         
-      //qqq  com.viaoa.context.OAContext.setContextHub(null, ModelDelegate.getLocalAppUserHub());
+        OARuntime.oa().modelUser().setCurrent(ModelDelegate.getLocalAppUserHub());
         ReportJfc ui = new ReportJfc() {
             @Override
             protected ReportSearchJfc getSearchJfc() {
@@ -1803,7 +1784,7 @@ public class ReportJfcBase implements OAModelJfcInterface {
                 return this.jfcSearch;
             }
             private void afterSearchCustom() {
-                getModel().getContextHub().setSharedHub(getSearchJfc().getModel().getHub());
+                getModel().getContextHub().setSharedHub(getSearchJfc().getModel().getSearchResults());
             }
         };
         ui.getModel().setAllowNew(true);

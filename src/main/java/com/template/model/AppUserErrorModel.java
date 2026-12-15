@@ -4,11 +4,18 @@ package com.template.model;
 import java.util.logging.*;
 import com.viaoa.object.*;
 import com.viaoa.runtime.OARuntime;
+import com.viaoa.hub.copy.HubCopy;
+import com.viaoa.hub.detail.HubRoot;
+import com.viaoa.hub.filter.HubFilter;
+import com.viaoa.hub.view.*;
+import com.viaoa.hub.util.*;
 import com.viaoa.annotation.*;
 import com.viaoa.hub.*;
-import com.viaoa.hub.copy.HubCopy;
-import com.viaoa.metadata.OALinkInfo;
-import com.viaoa.metadata.OAObjectModel;
+import com.viaoa.hub.auto.*;
+import com.viaoa.hub.merge.*;
+import com.viaoa.hub.copy.*;
+import com.viaoa.hub.view.*;
+import com.viaoa.metadata.*;
 import com.viaoa.filter.*;
 import com.viaoa.datasource.*;
 
@@ -21,79 +28,59 @@ import com.template.model.filter.*;
 import com.template.delegate.ModelDelegate;
 import com.template.resource.Resource;
 
-public class AppUserErrorModel extends OAObjectModel {
+public class AppUserErrorModel extends OAObjectModel<AppUserError> {
     private static Logger LOG = Logger.getLogger(AppUserErrorModel.class.getName());
     
-    // Hubs
-    protected Hub<AppUserError> hub;
-    // selected appUserErrors
-    protected Hub<AppUserError> hubMultiSelect;
-    // detail hubs
-    protected Hub<AppUserLogin> hubAppUserLogin;
-    protected Hub<Report> hubReports;
     
-    // ObjectModels
     protected AppUserLoginModel modelAppUserLogin;
     protected ReportModel modelReports;
     
-    // SearchModels used for references
-    protected ReportSearchModel modelReportsSearch;
+    public AppUserErrorModel(OAModelWiring<AppUserError> modelWiring) {
+        super(modelWiring);
+    }
     
     public AppUserErrorModel() {
+        super(AppUserError.class);
+    }
+    
+    public AppUserErrorModel(AppUserError appUserError) {
+        super(appUserError);
+    }
+    
+    public AppUserErrorModel(Hub<AppUserError> hub) {
+        super(AppUserError.class, hub);
+    }
+    
+    public AppUserErrorModel(Hub<?> hubFrom, String linkName) {
+        super(AppUserError.class, hubFrom, linkName);
+    }
+    
+    public AppUserErrorModel(Hub<?> hubFrom, String linkName, Hub<AppUserError> hubChoices) {
+        super(AppUserError.class, hubFrom, linkName, hubChoices);
+    }
+    
+    public AppUserErrorModel(OAObjectModel<?> modelFrom, String linkName) {
+        super(modelFrom, linkName);
+    }
+    
+    public AppUserErrorModel(OAObjectModel<?> modelFrom, String linkName, Hub<AppUserError> hubChoices) {
+        super(modelFrom, linkName, hubChoices);
+    }
+    
+    @Override
+    protected void init() {
+        super.init();
         setDisplayName("App User Error");
         setPluralDisplayName("App User Errors");
     }
     
-    public AppUserErrorModel(Hub<AppUserError> hubAppUserError) {
-        this();
-        if (hubAppUserError != null) {
-        	OARuntime.oa().internal().hubs().data().setObjectClass(hubAppUserError, AppUserError.class);
-        }
-        this.hub = hubAppUserError;
-    }
-    public AppUserErrorModel(AppUserError appUserError) {
-        this();
-        getHub().add(appUserError);
-        getHub().setPos(0);
-    }
-    
-    public Hub<AppUserError> getContextHub() {
-        return getHub();
-    }
-    
-    public Hub<AppUserLogin> getAppUserLoginHub() {
-        if (hubAppUserLogin != null) return hubAppUserLogin;
-        // this is the owner, use detailHub
-        hubAppUserLogin = getHub().getDetailHub(AppUserError.P_AppUserLogin);
-        return hubAppUserLogin;
-    }
-    public Hub<Report> getReports() {
-        if (hubReports == null) {
-            hubReports = getHub().getDetailHub(AppUserError.P_Reports);
-        }
-        return hubReports;
-    }
     public AppUserError getAppUserError() {
         return getHub().getAO();
     }
     
-    public Hub<AppUserError> getHub() {
-        if (hub == null) {
-            hub = new Hub<AppUserError>(AppUserError.class);
-        }
-        return hub;
-    }
-    
-    public Hub<AppUserError> getMultiSelectHub() {
-        if (hubMultiSelect == null) {
-            hubMultiSelect = new Hub<AppUserError>(AppUserError.class);
-        }
-        return hubMultiSelect;
-    }
-    
     public AppUserLoginModel getAppUserLoginModel() {
         if (modelAppUserLogin != null) return modelAppUserLogin;
-        modelAppUserLogin = new AppUserLoginModel(getAppUserLoginHub());
+        modelAppUserLogin = new AppUserLoginModel(OAModelWiring.forDetailOne(this, AppUserError.P_AppUserLogin));
         modelAppUserLogin.setDisplayName("App User Login");
         modelAppUserLogin.setPluralDisplayName("App User Logins");
         modelAppUserLogin.setForJfc(getForJfc());
@@ -106,23 +93,17 @@ public class AppUserErrorModel extends OAObjectModel {
         modelAppUserLogin.setAllowSearch(false);
         modelAppUserLogin.setAllowHubSearch(false);
         modelAppUserLogin.setAllowGotoEdit(true);
-        OARuntime.oa().internal().hubs().detail().getLinkInfoFromDetailToMaster(getContextHub());
-        OALinkInfo li = OARuntime.oa().internal().hubs().detail().getLinkInfoFromDetailToMaster(getContextHub());
-        modelAppUserLogin.setCreateUI(li == null || !AppUserError.P_AppUserLogin.equalsIgnoreCase(li.getName()) );
+        if (modelAppUserLogin.isFromSameMaster()) modelAppUserLogin.setCreateUI(false);
         modelAppUserLogin.setViewOnly(getViewOnly());
-        // call AppUserError.appUserLoginModelCallback(AppUserLoginModel) to be able to customize this model
-        OARuntime.oa().internal().objects().rules().onObjectCallbackModel(AppUserError.class, AppUserError.P_AppUserLogin, modelAppUserLogin);
-    
+        modelAppUserLogin.performCallback();
         return modelAppUserLogin;
     }
     public ReportModel getReportsModel() {
         if (modelReports != null) return modelReports;
-        modelReports = new ReportModel(getReports());
+        modelReports = new ReportModel(OAModelWiring.forDetailMany(this, AppUserError.P_Reports));
         modelReports.setDisplayName("Report");
         modelReports.setPluralDisplayName("Reports");
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getReports())) {
-            modelReports.setCreateUI(false);
-        }
+        if (modelReports.isFromSameMaster()) modelReports.setCreateUI(false);
         modelReports.setForJfc(getForJfc());
         modelReports.setAllowNew(true);
         modelReports.setAllowSave(true);
@@ -142,26 +123,14 @@ public class AppUserErrorModel extends OAObjectModel {
         modelReports.setAllowCopy(false);
         modelReports.setAllowCut(false);
         modelReports.setAllowPaste(false);
-        // call AppUserError.reportsModelCallback(ReportModel) to be able to customize this model
-        OARuntime.oa().internal().objects().rules().onObjectCallbackModel(AppUserError.class, AppUserError.P_Reports, modelReports);
-    
+        modelReports.performCallback();
         return modelReports;
     }
     
-    public ReportSearchModel getReportsSearchModel() {
-        if (modelReportsSearch != null) return modelReportsSearch;
-        modelReportsSearch = new ReportSearchModel();
-        return modelReportsSearch;
-    }
-    
-    public HubCopy<AppUserError> createHubCopy() {
-        Hub<AppUserError> hubAppUserErrorx = new Hub<>(AppUserError.class);
-        HubCopy<AppUserError> hc = new HubCopy<>(getHub(), hubAppUserErrorx, true);
-        return hc;
-    }
-    public AppUserErrorModel createCopy() {
-        AppUserErrorModel mod = new AppUserErrorModel(createHubCopy().getHub());
-        return mod;
+    @Override
+    public AppUserErrorSearchModel getSearchModel() {
+        if (searchModel == null) searchModel =  new AppUserErrorSearchModel(this);
+        return (AppUserErrorSearchModel) searchModel;
     }
 }
 

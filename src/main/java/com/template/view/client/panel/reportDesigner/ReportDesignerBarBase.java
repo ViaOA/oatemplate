@@ -13,7 +13,10 @@ import com.template.model.oa.propertypath.*;
 import com.template.resource.Resource;
 import com.template.view.oa.*;
 import com.viaoa.hub.*;
+import com.viaoa.hub.merge.*;
+import com.viaoa.runtime.*;
 import com.viaoa.jfc.*;
+import com.viaoa.metadata.OAModelWiring;
 
 public class ReportDesignerBarBase {
     private static Logger LOG = Logger.getLogger(ReportDesignerBarBase.class.getName());
@@ -47,9 +50,10 @@ public class ReportDesignerBarBase {
         getTree();
         OATreeTitleNode ttNode;
     
-        // ReportClasses - ReportClasses - 
+        // ReportClasses - ReportClasses
         Hub<ReportClass> hubReportClass = ModelDelegate.getReportClasses().createSharedHub();
-        ReportClassJfc jfcReportClass = new ReportClassJfc(hubReportClass) {
+        ReportClassModel modelReportClass = new ReportClassModel(hubReportClass);
+        ReportClassJfc jfcReportClass = new ReportClassJfc(modelReportClass) {
             JPanel panx;
             @Override
             public void showCardPanel(final String name) {
@@ -90,17 +94,17 @@ public class ReportDesignerBarBase {
                 return table;
             }
         };
-        jfcReportClass.getModel().setPluralDisplayName("ReportClasses");
-        jfcReportClass.getModel().setAllowAdd(false);
-        jfcReportClass.getModel().setAllowDownload(true);
-        jfcReportClass.getModel().setAllowRemove(false);
-        jfcReportClass.getModel().setAllowSearch(false);
+        modelReportClass.setPluralDisplayName("ReportClasses");
+        modelReportClass.setAllowAdd(false);
+        modelReportClass.setAllowDownload(true);
+        modelReportClass.setAllowRemove(false);
+        modelReportClass.setAllowSearch(false);
         // ReportClass isProcessed=true
-        // jfcReportClass.getModel().setAllowDelete(false);
-        jfcReportClass.getModel().setAllowClear(false);
-        jfcReportClass.getModel().setAllowCut(false);
-        jfcReportClass.getModel().setAllowPaste(false);
-        jfcReportClass.getModel().setAllowNew(true);
+        // modelReportClass.setAllowDelete(false);
+        modelReportClass.setAllowClear(false);
+        modelReportClass.setAllowCut(false);
+        modelReportClass.setAllowPaste(false);
+        modelReportClass.setAllowNew(true);
         ttNode = jfcReportClass.getTreeTitleNode();
         tree.add(ttNode);
         ttNode.add(jfcReportClass.getTreeNode());

@@ -4,8 +4,10 @@ package com.template.model.filter;
 import java.util.logging.*;
 
 import com.viaoa.object.*;
-import com.viaoa.annotation.*;
 import com.viaoa.hub.*;
+import com.viaoa.hub.copy.*;
+import com.viaoa.metadata.OAObjectModel;
+import com.viaoa.filter.*;
 import com.viaoa.datasource.*;
 
 import com.template.model.*;
@@ -16,44 +18,28 @@ import com.template.model.search.*;
 import com.template.delegate.ModelDelegate;
 import com.template.resource.Resource;
 
-public class AppUserLoginLastDayFilterModel {
+public class AppUserLoginLastDayFilterModel extends OAObjectModel<AppUserLoginLastDayFilter> {
     private static Logger LOG = Logger.getLogger(AppUserLoginLastDayFilterModel.class.getName());
     
-    // Hubs
-    protected Hub<AppUserLoginLastDayFilter> hubFilter;
+    protected AppUserLoginLastDayFilter appUserLoginLastDayFilter;
+    protected Hub<AppUserLoginLastDayFilter> hubAppUserLoginLastDayFilter;
     
-    // ObjectModels
-    
-    // object used for filter data
-    protected AppUserLoginLastDayFilter filter;
-    
-    public AppUserLoginLastDayFilterModel(Hub<AppUserLogin> hubMaster, Hub<AppUserLogin> hub) {
-        filter = new AppUserLoginLastDayFilter(hubMaster, hub);
-    }
-    public AppUserLoginLastDayFilterModel(Hub<AppUserLogin> hub) {
-        filter = new AppUserLoginLastDayFilter(hub);
+    public AppUserLoginLastDayFilterModel() {
+        super(AppUserLoginLastDayFilter.class);
     }
     
-    // object used to input query data, to be used by filterHub
-    public AppUserLoginLastDayFilter getFilter() {
-        return filter;
+    public AppUserLoginLastDayFilter getAppUserLoginLastDayFilter() {
+        if (appUserLoginLastDayFilter == null) appUserLoginLastDayFilter = new AppUserLoginLastDayFilter();
+        return appUserLoginLastDayFilter;
     }
     
-    // hub for filter UI object - used to bind with UI components for entering filter data
-    public Hub<AppUserLoginLastDayFilter> getFilterHub() {
-        if (hubFilter == null) {
-            hubFilter = new Hub<AppUserLoginLastDayFilter>(AppUserLoginLastDayFilter.class);
-            hubFilter.add(getFilter());
-            hubFilter.setPos(0);
+    public Hub<AppUserLoginLastDayFilter> getAppUserLoginLastDayFilterHub() {
+        if (hubAppUserLoginLastDayFilter == null) {
+            hubAppUserLoginLastDayFilter = new Hub<>(getAppUserLoginLastDayFilter());
         }
-        return hubFilter;
+        return hubAppUserLoginLastDayFilter;
     }
     
     
-    
-    // get the Filtered hub
-    public Hub<AppUserLogin> getHub() {
-        return getFilter().getHubFilter().getHub();
-    }
 }
 

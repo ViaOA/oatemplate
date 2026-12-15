@@ -6,11 +6,14 @@ import java.util.logging.*;
 import java.sql.*;
 import com.viaoa.object.*;
 import com.viaoa.hub.*;
+import com.viaoa.schedule.*;
 import com.viaoa.annotation.*;
-import com.viaoa.datetime.OADateTime;
+import com.viaoa.lang.*;
+import com.viaoa.callback.OAObjectCallback;
 import com.template.delegate.oa.*;
 import com.template.model.oa.filter.*;
 import com.template.model.oa.propertypath.*;
+import com.viaoa.datetime.OADateTime;
  
 @OAClass(
     lowerName = "appUserLogin",
@@ -279,15 +282,15 @@ public class AppUserLogin extends OAObject {
         timestamp = rs.getTimestamp(5);
         if (timestamp != null) this.disconnected = new OADateTime(timestamp);
         this.connectionId = rs.getInt(6);
-        this.setPrimitiveNull(P_ConnectionId, rs.wasNull());
+        setPrimitiveNull(P_ConnectionId, rs.wasNull());
         this.hostName = rs.getString(7);
         this.ipAddress = rs.getString(8);
         this.totalMemory = rs.getLong(9);
-        this.setPrimitiveNull(P_TotalMemory, rs.wasNull());
+        setPrimitiveNull(P_TotalMemory, rs.wasNull());
         this.freeMemory = rs.getLong(10);
-        this.setPrimitiveNull(P_FreeMemory, rs.wasNull());
-        int appUserFkey = rs.getInt(11);
-        setFkeyProperty(P_AppUser, rs.wasNull() ? null : appUserFkey);
+        setPrimitiveNull(P_FreeMemory, rs.wasNull());
+        int appUserId = rs.getInt(11);
+        setFkeyProperty(P_AppUserId, rs.wasNull() ? null : appUserId);
 
         this.changedFlag = false;
         this.newFlag = false;

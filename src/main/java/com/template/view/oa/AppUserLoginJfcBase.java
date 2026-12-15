@@ -18,8 +18,14 @@ import javax.swing.text.*;
 import javax.swing.event.*;
 
 import com.viaoa.object.*;
-import com.viaoa.runtime.OARuntime;
 import com.viaoa.hub.*;
+import com.viaoa.hub.detail.*;
+import com.viaoa.hub.view.*;
+import com.viaoa.hub.auto.HubAutoAdd;
+import com.viaoa.datetime.*;
+import com.viaoa.lang.*;
+import com.viaoa.lang.oa.*;
+import com.viaoa.runtime.*;
 import com.viaoa.jfc.*;
 import com.viaoa.jfc.OAButton.*;
 import com.viaoa.jfc.border.*;
@@ -28,8 +34,7 @@ import com.viaoa.jfc.table.*;
 import com.viaoa.jfc.text.*;
 import com.viaoa.image.*;
 import com.viaoa.jfcapp.*;
-import com.viaoa.lang.OAArray;
-import com.viaoa.lang.OAString;
+
 import com.template.model.*;
 import com.template.model.search.*;
 import com.template.model.oa.AppUserLogin;
@@ -294,7 +299,6 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
             @Override
             public void objectSelected(Object obj) {
                 super.objectSelected(obj);
-                AppUserLoginJfcBase.this.getCardPanel();
                 AppUserLoginJfcBase.this.onShowEditPanel();
             }
             @Override
@@ -394,10 +398,11 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
         if (!getModel().getAllowSearch()) return null;
         OAMenuItem mi = new OAMenuItem(getHub(), getModel().getDisplayName() + " search ...", Resource.getJarIcon("search.gif"), OAButton.SEARCH) {
             @Override
-            public Object getSearchObject() {
-                AppUserLogin appUserLogin = AppUserLoginJfcBase.this.onSearch();
-                return appUserLogin;
+            protected boolean onActionPerformed() throws Exception {
+                AppUserLoginJfcBase.this.onSearch();
+                return true;
             }
+    
             @Override
             public void afterActionPerformed() {
                 super.afterActionPerformed();
@@ -644,23 +649,23 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
     }
     public OATree createSearchTree() {
         Hub h = getHub();
-        Hub h2 = OARuntime.oa().internal().hubs().select().getSelectWhereHub(h);
+        Hub h2 = OARuntime.oa(getHub()).internal().hubs().select().getSelectWhereHub(h);
         if (h2 == null) {
             h = getHub().getLinkHub(true);
-            if (h != null) h2 = OARuntime.oa().internal().hubs().select().getSelectWhereHub(h);
+            if (h != null) h2 = OARuntime.oa(getHub()).internal().hubs().select().getSelectWhereHub(h);
             if (h2 == null) {
                 h = getHub().getMasterHub();
-                if (h != null) h2 = OARuntime.oa().internal().hubs().select().getSelectWhereHub(h);
+                if (h != null) h2 = OARuntime.oa(getHub()).internal().hubs().select().getSelectWhereHub(h);
             }
         }
-        String pp = OARuntime.oa().internal().hubs().select().getSelectWhereHubPath(h);
+        String pp = OARuntime.oa(getHub()).internal().hubs().select().getSelectWhereHubPath(h);
         OATree tree = createSearchTree(h2, pp);
         if (tree == null) tree = createSearchTree2();
         return tree;
     }
-    protected OATree createSearchTree(final Hub hubSelectWhere, final String selectWhereHubPropertyPath) {
+    protected OATree createSearchTree(final Hub hubSelectWhere, final String selectWhereHubPath) {
         if (hubSelectWhere == null) return null;
-        if (OAString.isEmpty(selectWhereHubPropertyPath)) return null;
+        if (OAString.isEmpty(selectWhereHubPath)) return null;
     
         OATree tree = new OATree();
         tree.setPreferredSize(10, 32);
@@ -1378,11 +1383,12 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
         boolean bAllow = getModel().getAllowSearch();
         if (!bAllow && !bForSuperUser) return null;
         OAButton cmd = new OAButton(getHub(), getModel().getDisplayName() + " search ...", Resource.getJarIcon("search.gif"), OAButton.SEARCH) {
-            @Override
-            public Object getSearchObject() {
-                AppUserLogin appUserLogin = AppUserLoginJfcBase.this.onSearch();
-                return appUserLogin;
-            }
+        @Override
+        protected boolean onActionPerformed() throws Exception {
+            AppUserLoginJfcBase.this.onSearch();
+            return true;
+        }
+    
             @Override
             public void afterActionPerformed() {
                 super.afterActionPerformed();
@@ -1710,7 +1716,7 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
         icon = Resource.getJarIcon("appServer.gif");
         icon = new ScaledImageIcon(icon, 32, 20);
         tabbedPane.addChangeListener(new ChangeListener() {
-            volatile JPanel panThis;
+            volatile JPanel panThis = null;
             volatile Exception ex;
             @Override
             public void stateChanged(ChangeEvent e) {
@@ -1745,7 +1751,7 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
         });
         if (getModel().getAppServersModel().getCreateUI()) {
             if ((this.TAB_AppServers = tabbedPane.getTabCount()) == 0) {
-                JPanel panThis;
+                JPanel panThis = null;
                 if (bUseCombinedDetail) panThis = getAppServersJfc().createCombinedPanel();
                 else panThis = getAppServersJfc().createTablePanel();
                 tabbedPane.setComponentAt(AppUserLoginJfcBase.this.TAB_AppServers, panThis);
@@ -1757,7 +1763,7 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
         icon = Resource.getJarIcon("appUserError.gif");
         icon = new ScaledImageIcon(icon, 32, 20);
         tabbedPane.addChangeListener(new ChangeListener() {
-            volatile JPanel panThis;
+            volatile JPanel panThis = null;
             volatile Exception ex;
             @Override
             public void stateChanged(ChangeEvent e) {
@@ -1792,7 +1798,7 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
         });
         if (getModel().getAppUserErrorsModel().getCreateUI()) {
             if ((this.TAB_AppUserErrors = tabbedPane.getTabCount()) == 0) {
-                JPanel panThis;
+                JPanel panThis = null;
                 if (bUseCombinedDetail) panThis = getAppUserErrorsJfc().createCombinedPanel();
                 else panThis = getAppUserErrorsJfc().createTablePanel();
                 tabbedPane.setComponentAt(AppUserLoginJfcBase.this.TAB_AppUserErrors, panThis);
@@ -1804,7 +1810,7 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
         icon = Resource.getJarIcon("report.gif");
         icon = new ScaledImageIcon(icon, 32, 20);
         tabbedPane.addChangeListener(new ChangeListener() {
-            volatile JPanel panThis;
+            volatile JPanel panThis = null;
             volatile Exception ex;
             @Override
             public void stateChanged(ChangeEvent e) {
@@ -1839,7 +1845,7 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
         });
         if (getModel().getReportsModel().getCreateUI()) {
             if ((this.TAB_Reports = tabbedPane.getTabCount()) == 0) {
-                JPanel panThis;
+                JPanel panThis = null;
                 if (bUseCombinedDetail) panThis = getReportsJfc().createCombinedPanel();
                 else panThis = getReportsJfc().createTablePanel();
                 tabbedPane.setComponentAt(AppUserLoginJfcBase.this.TAB_Reports, panThis);
@@ -2041,7 +2047,7 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
     
     public AppUserJfc getAppUserJfc() {
         if (jfcAppUser != null) return jfcAppUser;
-        jfcAppUser = new AppUserJfc(getModel().getAppUserSelectFromModel()) {
+        jfcAppUser = new AppUserJfc(getModel().getAppUserModel()) {
         };
         jfcAppUser.setLevel(getLevel()+1);
         OAModelJfcUtil.setParent(jfcAppUser, this);
@@ -2061,14 +2067,14 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
             @Override
             protected AppServerSearchJfc getSearchJfc() {
                 if (jfcSearch != null) return jfcSearch;
-                AppServerSearchModel model = AppUserLoginJfcBase.this.getModel().getAppServersSearchModel();
+                AppServerSearchModel model = AppUserLoginJfcBase.this.getModel().getAppServersModel().getSearchModel();
                 jfcSearch = new AppServerSearchJfc(model, false, false);
                 return jfcSearch;
             }
             @Override
             protected AppServerSearchJfc getAddJfc() {
                 if (jfcAdd != null) return jfcAdd;
-                AppServerSearchModel model = AppUserLoginJfcBase.this.getModel().getAppServersSearchModel();
+                AppServerSearchModel model = AppUserLoginJfcBase.this.getModel().getAppServersModel().getSearchModel();
                 jfcAdd = new AppServerSearchJfc(model, true, false);
                 return jfcAdd;
             }
@@ -2207,7 +2213,7 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
             @Override
             protected ReportSearchJfc getSearchJfc() {
                 if (jfcSearch != null) return jfcSearch;
-                ReportSearchModel model = AppUserLoginJfcBase.this.getModel().getReportsSearchModel();
+                ReportSearchModel model = AppUserLoginJfcBase.this.getModel().getReportsModel().getSearchModel();
                 jfcSearch = new ReportSearchJfc(model, true, false);
                 return jfcSearch;
             }
@@ -2298,6 +2304,7 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
         if (getTabbedPane().getTabCount() > 0) {
             getTabbedPane().setSelectedIndex(0);
         }
+        getModel().shareContext();
     }
     protected void onDoubleClickTreeNode() {
         if (getModel().getAllowGotoEdit()) {
@@ -2307,10 +2314,12 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
     
     // Inner Search
     public AppUserLoginSearchJfc getSearchHubJfc() {
-        if (jfcSearchHub != null) return jfcSearchHub;
-        AppUserLoginSearchModel modelSearch = new AppUserLoginSearchModel();
-        modelSearch.setSearchFromHub(getHub());
-        jfcSearchHub = new AppUserLoginSearchJfc(modelSearch, true, getModel().getAllowMultiSelect()) {
+        if (jfcSearchHub != null) return jfcSearchHub; 
+        jfcSearchHub = new AppUserLoginSearchJfc(model.getSearchModel(), true, getModel().getAllowMultiSelect()) {
+            @Override
+            public void performSearch() {
+                getModel().performSearch(true);
+            }
             @Override
             public JPanel createSearchFromPanel() {
                 return null;
@@ -2324,24 +2333,6 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
     }
     protected void onHubSearch() {
         getSearchHubJfc().getDialog().setVisible(true);
-        if (!getSearchHubJfc().wasSelected()) return;
-        if (getModel().getAllowMultiSelect()) {
-            getModel().getMultiSelectHub().clear();
-            for (AppUserLogin appUserLogin : getSearchHubJfc().getModel().getMultiSelectHub()) {
-                if (getHub().contains(appUserLogin)) {
-                    getModel().getMultiSelectHub().add(appUserLogin);
-                }
-            }
-            getHub().setAO(getModel().getMultiSelectHub().getAt(0));
-        }
-        else {
-            AppUserLogin appUserLogin = getSearchHubJfc().getSelected();
-            if (appUserLogin != null) {
-                if (getHub().contains(appUserLogin)) {
-                    getHub().setAO(appUserLogin);
-                }
-            }
-        }
     }
     // Search
     protected AppUserLoginSearchJfc getSearchJfc() {
@@ -2350,13 +2341,12 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
         }
         return jfcSearch;
     }
-    protected AppUserLogin onSearch() {
+    
+    protected void onSearch() {
         getSearchJfc().getModel().beforeInput();
         getSearchJfc().getDialog().setVisible(true);
-        AppUserLogin appUserLogin = null;
-        if (getSearchJfc().wasSelected()) appUserLogin = getSearchJfc().getSelected();
-        return appUserLogin;
     }
+    
     // Add
     protected AppUserLoginSearchJfc getAddJfc() {
         if (jfcAdd == null) {
@@ -2367,10 +2357,6 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
     protected void onAdd() {
         getAddJfc().getDialog().setVisible(true);
         if (!getAddJfc().wasSelected()) return;
-        AppUserLogin appUserLogin = getAddJfc().getSelected();
-        if (appUserLogin == null) return;
-        getHub().add(appUserLogin);
-        getHub().setAO(appUserLogin);
     }
     
     
@@ -2384,7 +2370,7 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
         TestDelegate td = new TestDelegate();
         td.createSampleData(null);
         
-      //qqq  com.viaoa.context.OAContext.setContextHub(null, ModelDelegate.getLocalAppUserHub());
+        OARuntime.oa().modelUser().setCurrent(ModelDelegate.getLocalAppUserHub());
         AppUserLoginJfc ui = new AppUserLoginJfc() {
             @Override
             protected AppUserLoginSearchJfc getSearchJfc() {
@@ -2400,7 +2386,7 @@ public class AppUserLoginJfcBase implements OAModelJfcInterface {
                 return this.jfcSearch;
             }
             private void afterSearchCustom() {
-                getModel().getContextHub().setSharedHub(getSearchJfc().getModel().getHub());
+                getModel().getContextHub().setSharedHub(getSearchJfc().getModel().getSearchResults());
             }
         };
         ui.getModel().setAllowNew(true);

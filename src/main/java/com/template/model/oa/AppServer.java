@@ -6,11 +6,14 @@ import java.util.logging.*;
 import java.sql.*;
 import com.viaoa.object.*;
 import com.viaoa.hub.*;
+import com.viaoa.schedule.*;
 import com.viaoa.annotation.*;
-import com.viaoa.datetime.OADateTime;
+import com.viaoa.lang.*;
+import com.viaoa.callback.OAObjectCallback;
 import com.template.delegate.oa.*;
 import com.template.model.oa.filter.*;
 import com.template.model.oa.propertypath.*;
+import com.viaoa.datetime.OADateTime;
  
 @OAClass(
     lowerName = "appServer",
@@ -196,12 +199,12 @@ public class AppServer extends OAObject {
         timestamp = rs.getTimestamp(3);
         if (timestamp != null) this.started = new OADateTime(timestamp);
         this.demoMode = rs.getBoolean(4);
-        this.setPrimitiveNull(P_DemoMode, rs.wasNull());
+        setPrimitiveNull(P_DemoMode, rs.wasNull());
         this.testOnly = rs.getBoolean(5);
-        this.setPrimitiveNull(P_TestOnly, rs.wasNull());
+        setPrimitiveNull(P_TestOnly, rs.wasNull());
         this.release = rs.getString(6);
-        int appUserLoginFkey = rs.getInt(7);
-        setFkeyProperty(P_AppUserLogin, rs.wasNull() ? null : appUserLoginFkey);
+        int appUserLoginId = rs.getInt(7);
+        setFkeyProperty(P_AppUserLoginId, rs.wasNull() ? null : appUserLoginId);
 
         this.changedFlag = false;
         this.newFlag = false;

@@ -4,10 +4,18 @@ package com.template.model;
 import java.util.logging.*;
 import com.viaoa.object.*;
 import com.viaoa.runtime.OARuntime;
+import com.viaoa.hub.copy.HubCopy;
+import com.viaoa.hub.detail.HubRoot;
+import com.viaoa.hub.filter.HubFilter;
+import com.viaoa.hub.view.*;
+import com.viaoa.hub.util.*;
 import com.viaoa.annotation.*;
 import com.viaoa.hub.*;
-import com.viaoa.hub.copy.HubCopy;
-import com.viaoa.metadata.OAObjectModel;
+import com.viaoa.hub.auto.*;
+import com.viaoa.hub.merge.*;
+import com.viaoa.hub.copy.*;
+import com.viaoa.hub.view.*;
+import com.viaoa.metadata.*;
 import com.viaoa.filter.*;
 import com.viaoa.datasource.*;
 
@@ -20,63 +28,58 @@ import com.template.model.filter.*;
 import com.template.delegate.ModelDelegate;
 import com.template.resource.Resource;
 
-public class ImageStoreModel extends OAObjectModel {
+public class ImageStoreModel extends OAObjectModel<ImageStore> {
     private static Logger LOG = Logger.getLogger(ImageStoreModel.class.getName());
     
-    // Hubs
-    protected Hub<ImageStore> hub;
-    // selected imageStores
-    protected Hub<ImageStore> hubMultiSelect;
     
+    
+    public ImageStoreModel(OAModelWiring<ImageStore> modelWiring) {
+        super(modelWiring);
+    }
     
     public ImageStoreModel() {
+        super(ImageStore.class);
+    }
+    
+    public ImageStoreModel(ImageStore imageStore) {
+        super(imageStore);
+    }
+    
+    public ImageStoreModel(Hub<ImageStore> hub) {
+        super(ImageStore.class, hub);
+    }
+    
+    public ImageStoreModel(Hub<?> hubFrom, String linkName) {
+        super(ImageStore.class, hubFrom, linkName);
+    }
+    
+    public ImageStoreModel(Hub<?> hubFrom, String linkName, Hub<ImageStore> hubChoices) {
+        super(ImageStore.class, hubFrom, linkName, hubChoices);
+    }
+    
+    public ImageStoreModel(OAObjectModel<?> modelFrom, String linkName) {
+        super(modelFrom, linkName);
+    }
+    
+    public ImageStoreModel(OAObjectModel<?> modelFrom, String linkName, Hub<ImageStore> hubChoices) {
+        super(modelFrom, linkName, hubChoices);
+    }
+    
+    @Override
+    protected void init() {
+        super.init();
         setDisplayName("Image Store");
         setPluralDisplayName("Image Stores");
-    }
-    
-    public ImageStoreModel(Hub<ImageStore> hubImageStore) {
-        this();
-        if (hubImageStore != null) {
-        	OARuntime.oa().internal().hubs().data().setObjectClass(hubImageStore, ImageStore.class);
-        }
-        this.hub = hubImageStore;
-    }
-    public ImageStoreModel(ImageStore imageStore) {
-        this();
-        getHub().add(imageStore);
-        getHub().setPos(0);
-    }
-    
-    public Hub<ImageStore> getContextHub() {
-        return getHub();
     }
     
     public ImageStore getImageStore() {
         return getHub().getAO();
     }
     
-    public Hub<ImageStore> getHub() {
-        if (hub == null) {
-            hub = new Hub<ImageStore>(ImageStore.class);
-        }
-        return hub;
-    }
-    
-    public Hub<ImageStore> getMultiSelectHub() {
-        if (hubMultiSelect == null) {
-            hubMultiSelect = new Hub<ImageStore>(ImageStore.class);
-        }
-        return hubMultiSelect;
-    }
-    
-    public HubCopy<ImageStore> createHubCopy() {
-        Hub<ImageStore> hubImageStorex = new Hub<>(ImageStore.class);
-        HubCopy<ImageStore> hc = new HubCopy<>(getHub(), hubImageStorex, true);
-        return hc;
-    }
-    public ImageStoreModel createCopy() {
-        ImageStoreModel mod = new ImageStoreModel(createHubCopy().getHub());
-        return mod;
+    @Override
+    public ImageStoreSearchModel getSearchModel() {
+        if (searchModel == null) searchModel =  new ImageStoreSearchModel(this);
+        return (ImageStoreSearchModel) searchModel;
     }
 }
 

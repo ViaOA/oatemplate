@@ -4,8 +4,10 @@ package com.template.model.filter;
 import java.util.logging.*;
 
 import com.viaoa.object.*;
-import com.viaoa.annotation.*;
 import com.viaoa.hub.*;
+import com.viaoa.hub.copy.*;
+import com.viaoa.metadata.OAObjectModel;
+import com.viaoa.filter.*;
 import com.viaoa.datasource.*;
 
 import com.template.model.*;
@@ -16,44 +18,28 @@ import com.template.model.search.*;
 import com.template.delegate.ModelDelegate;
 import com.template.resource.Resource;
 
-public class AppUserLoginConnectedFilterModel {
+public class AppUserLoginConnectedFilterModel extends OAObjectModel<AppUserLoginConnectedFilter> {
     private static Logger LOG = Logger.getLogger(AppUserLoginConnectedFilterModel.class.getName());
     
-    // Hubs
-    protected Hub<AppUserLoginConnectedFilter> hubFilter;
+    protected AppUserLoginConnectedFilter appUserLoginConnectedFilter;
+    protected Hub<AppUserLoginConnectedFilter> hubAppUserLoginConnectedFilter;
     
-    // ObjectModels
-    
-    // object used for filter data
-    protected AppUserLoginConnectedFilter filter;
-    
-    public AppUserLoginConnectedFilterModel(Hub<AppUserLogin> hubMaster, Hub<AppUserLogin> hub) {
-        filter = new AppUserLoginConnectedFilter(hubMaster, hub);
-    }
-    public AppUserLoginConnectedFilterModel(Hub<AppUserLogin> hub) {
-        filter = new AppUserLoginConnectedFilter(hub);
+    public AppUserLoginConnectedFilterModel() {
+        super(AppUserLoginConnectedFilter.class);
     }
     
-    // object used to input query data, to be used by filterHub
-    public AppUserLoginConnectedFilter getFilter() {
-        return filter;
+    public AppUserLoginConnectedFilter getAppUserLoginConnectedFilter() {
+        if (appUserLoginConnectedFilter == null) appUserLoginConnectedFilter = new AppUserLoginConnectedFilter();
+        return appUserLoginConnectedFilter;
     }
     
-    // hub for filter UI object - used to bind with UI components for entering filter data
-    public Hub<AppUserLoginConnectedFilter> getFilterHub() {
-        if (hubFilter == null) {
-            hubFilter = new Hub<AppUserLoginConnectedFilter>(AppUserLoginConnectedFilter.class);
-            hubFilter.add(getFilter());
-            hubFilter.setPos(0);
+    public Hub<AppUserLoginConnectedFilter> getAppUserLoginConnectedFilterHub() {
+        if (hubAppUserLoginConnectedFilter == null) {
+            hubAppUserLoginConnectedFilter = new Hub<>(getAppUserLoginConnectedFilter());
         }
-        return hubFilter;
+        return hubAppUserLoginConnectedFilter;
     }
     
     
-    
-    // get the Filtered hub
-    public Hub<AppUserLogin> getHub() {
-        return getFilter().getHubFilter().getHub();
-    }
 }
 
