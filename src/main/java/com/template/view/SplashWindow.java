@@ -20,6 +20,7 @@ public class SplashWindow extends JWindow {
     }
 
     public void paint(Graphics g) {
+        super.paint(g);
         if (icon != null) {
             int w = icon.getIconWidth() + amount;
             int h = icon.getIconHeight() + amount;

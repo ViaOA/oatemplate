@@ -108,7 +108,6 @@ public abstract class ClientFrame extends JFrame {
 	private JMenu menuFile;
 	private JMenu menuEdit;
 	private JMenu menuView;
-	private JMenu menuLF;
 	private JMenuItem miAbout;
 	private JMenuItem miSave;
 
@@ -866,13 +865,6 @@ public abstract class ClientFrame extends JFrame {
 			//menuView.add(getAdminMenuItem());
 		}
 		return menuView;
-	}
-
-	public JMenu getMenuLF() {
-		if (menuLF == null) {
-			menuLF = new JMenu("Look & Feel");
-		}
-		return menuLF;
 	}
 
 	public JMenuItem getAboutMenuItem() {

@@ -475,11 +475,6 @@ public abstract class SingleController {
             public void onSave() {
                 SingleController.this.saveData();
             }
-
-            @Override
-            protected void setLookAndFeel(String laf) {
-                SingleController.this.setLookAndFeel(laf);
-            }
         };
         return fc;
     }
@@ -506,35 +501,6 @@ public abstract class SingleController {
             }
         }
         return false;
-    }
-
-    public void setLookAndFeel(String laf) {
-        LOG.fine("L&F=" + laf);
-        boolean bWasNull = (laf == null);
-        if (laf == null) {
-            laf = Resource.getValue(Resource.APP_LookAndFeel, (String) null);
-        }
-
-        try {
-            laf = OAJfcUtil.setLookAndFeel(laf);
-
-            // SwingUtilities.updateComponentTreeUI(..)
-            if (controlFrame != null) {
-                getFrameController().updateUI();
-            }
-            if (controlHelp != null) {
-                getHelpController().updateUI();
-            }
-
-            if (!bWasNull) {
-                Resource.setValue(Resource.TYPE_Single, Resource.APP_LookAndFeel, laf);
-                Resource.save();
-            }
-            LOG.fine("L&F set to " + laf);
-        } catch (Exception e) {
-            LOG.log(Level.WARNING, "Error setting L&F to " + laf, e);
-        } finally {
-        }
     }
 
     private void callExit() {

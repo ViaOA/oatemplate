@@ -188,8 +188,6 @@ public abstract class ClientController {
 
         LOG.fine("Initializing model user");
 		
-		setLookAndFeel(null);
-
 		// go ahead and build frame in a background thread
 		//   data wont be loaded until it's done.  Must be after L&F is set
 		final SwingWorker<Void, Void> sw1 = new SwingWorker<Void, Void>() {
@@ -591,11 +589,6 @@ public abstract class ClientController {
 			public void onSave() {
 				ClientController.this.saveData();
 			}
-
-			@Override
-			protected void setLookAndFeel(String laf) {
-				ClientController.this.setLookAndFeel(laf);
-			}
 		};
 		return fc;
 	}
@@ -649,35 +642,6 @@ public abstract class ClientController {
 			}
 		}
 		return false;
-	}
-
-	public void setLookAndFeel(String laf) {
-		LOG.fine("L&F=" + laf);
-		boolean bWasNull = (laf == null);
-		if (laf == null) {
-			laf = Resource.getValue(Resource.APP_LookAndFeel, (String) null);
-		}
-
-		try {
-			laf = OAJfcUtil.setLookAndFeel(laf);
-
-			// SwingUtilities.updateComponentTreeUI(..)
-			if (controlFrame != null) {
-				getFrameController().updateUI();
-			}
-			if (controlHelp != null) {
-				getHelpController().updateUI();
-			}
-
-			if (!bWasNull) {
-				Resource.setValue(Resource.TYPE_Client, Resource.APP_LookAndFeel, laf);
-				Resource.save();
-			}
-			LOG.fine("L&F set to " + laf);
-		} catch (Exception e) {
-			LOG.log(Level.WARNING, "Error setting L&F to " + laf, e);
-		} finally {
-		}
 	}
 
 	protected void onClientDisconnect(Exception e) {

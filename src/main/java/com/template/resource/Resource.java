@@ -136,7 +136,6 @@ public class Resource {
 	public static final String APP_HelpPath1 = "HelpPath1";
 	public static final String APP_HelpPath2 = "HelpPath2";
 	public static final String APP_HelpJarPath = "HelpJarPath";
-	public static final String APP_LookAndFeel = "LookAndFeel";
 	public static final String APP_IntegerFormat = "IntegerFormat";
 	public static final String APP_DecimalFormat = "DecimalFormat";
 	public static final String APP_MoneyFormat = "MoneyFormat";

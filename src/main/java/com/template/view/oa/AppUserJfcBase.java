@@ -2127,7 +2127,7 @@ public class AppUserJfcBase implements OAModelJfcInterface {
                 return this.jfcSearch;
             }
             private void afterSearchCustom() {
-                getModel().getOriginalHub().setSharedHub(getSearchJfc().getModel().getHub());
+                getModel().getContextHub().setSharedHub(getSearchJfc().getModel().getHub());
             }
         };
         ui.getModel().setAllowNew(true);

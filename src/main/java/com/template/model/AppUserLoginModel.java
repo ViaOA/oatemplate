@@ -69,7 +69,7 @@ public class AppUserLoginModel extends OAObjectModel {
         getHub().setPos(0);
     }
     
-    public Hub<AppUserLogin> getOriginalHub() {
+    public Hub<AppUserLogin> getContextHub() {
         return getHub();
     }
     
@@ -140,7 +140,7 @@ public class AppUserLoginModel extends OAObjectModel {
         modelAppUser.setAllowSearch(false);
         modelAppUser.setAllowHubSearch(false);
         modelAppUser.setAllowGotoEdit(false);
-        OALinkInfo li = OARuntime.oa().internal().hubs().detail().getLinkInfoFromDetailToMaster(getOriginalHub());
+        OALinkInfo li = OARuntime.oa().internal().hubs().detail().getLinkInfoFromDetailToMaster(getContextHub());
         modelAppUser.setCreateUI(li == null || !AppUserLogin.P_AppUser.equalsIgnoreCase(li.getName()) );
         modelAppUser.setViewOnly(getViewOnly());
         // call AppUserLogin.appUserModelCallback(AppUserModel) to be able to customize this model
@@ -182,7 +182,7 @@ public class AppUserLoginModel extends OAObjectModel {
         modelAppUserErrors = new AppUserErrorModel(getAppUserErrors());
         modelAppUserErrors.setDisplayName("App User Error");
         modelAppUserErrors.setPluralDisplayName("App User Errors");
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getOriginalHub(), getAppUserErrors())) {
+        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getAppUserErrors())) {
             modelAppUserErrors.setCreateUI(false);
         }
         modelAppUserErrors.setForJfc(getForJfc());
@@ -214,7 +214,7 @@ public class AppUserLoginModel extends OAObjectModel {
         modelReports = new ReportModel(getReports());
         modelReports.setDisplayName("Report");
         modelReports.setPluralDisplayName("Reports");
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getOriginalHub(), getReports())) {
+        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getReports())) {
             modelReports.setCreateUI(false);
         }
         modelReports.setForJfc(getForJfc());

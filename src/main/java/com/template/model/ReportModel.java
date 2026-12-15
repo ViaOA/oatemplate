@@ -64,7 +64,7 @@ public class ReportModel extends OAObjectModel {
         getHub().setPos(0);
     }
     
-    public Hub<Report> getOriginalHub() {
+    public Hub<Report> getContextHub() {
         return getHub();
     }
     

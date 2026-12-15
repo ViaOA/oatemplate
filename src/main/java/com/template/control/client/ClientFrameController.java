@@ -236,26 +236,6 @@ public abstract class ClientFrameController {
 
         getAboutController();
 		
-		
-		// Look & Feel
-		JMenu menu = frm.getMenuLF();
-		ButtonGroup group = new ButtonGroup();
-		UIManager.LookAndFeelInfo[] lf = UIManager.getInstalledLookAndFeels();
-		String laf = UIManager.getLookAndFeel().getName();
-		for (int i = 0; i < lf.length; i++) {
-			String s = lf[i].getName();
-			JRadioButtonMenuItem rmi = new JRadioButtonMenuItem(s + " Look and Feel");
-			rmi.setSelected(s.equals(laf));
-			rmi.setActionCommand(lf[i].getClassName());
-			rmi.addActionListener(new ActionListener() {
-				public void actionPerformed(ActionEvent e) {
-					ClientFrameController.this.setLookAndFeel(e.getActionCommand());
-				}
-			});
-			group.add(rmi);
-			menu.add(rmi);
-		}
-
 		frm.getRootPane().registerKeyboardAction(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				boolean b = !frm.getDocMode();
@@ -663,6 +643,4 @@ public abstract class ClientFrameController {
 	protected abstract void onExit();
 
 	protected abstract void onSave();
-
-	protected abstract void setLookAndFeel(String laf);
 }

@@ -18,6 +18,7 @@ import com.template.view.DummyFrame;
 import com.template.view.SplashWindow;
 import com.viaoa.converter.OAConv;
 import com.viaoa.converter.OAConverter;
+import com.viaoa.jfc.OAJfcUtil;
 import com.viaoa.lang.OAString;
 import com.viaoa.net.OANetwork;
 import com.viaoa.object.OAObject;
@@ -101,6 +102,12 @@ public class StartupController {
 		}
 
 		if (bUsesSwing) {
+		    try {
+		        OAJfcUtil.setOALookAndFeel();
+		    }
+		    catch (Exception e) {
+		        LOG.log(Level.WARNING, "Error calling OALookAndFeel", e);
+		    }
 			getSplashWindow().setVisible(true);
 		}
         com.viaoa.jfc.editor.html.protocol.classpath.Handler.register();

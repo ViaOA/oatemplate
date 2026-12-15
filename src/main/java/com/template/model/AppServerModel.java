@@ -57,7 +57,7 @@ public class AppServerModel extends OAObjectModel {
         getHub().setPos(0);
     }
     
-    public Hub<AppServer> getOriginalHub() {
+    public Hub<AppServer> getContextHub() {
         return getHub();
     }
     
@@ -117,7 +117,7 @@ public class AppServerModel extends OAObjectModel {
         modelReports.setDisplayName("Report");
         modelReports.setPluralDisplayName("Reports");
         
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getOriginalHub(), getReports())) {
+        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getReports())) {
             modelReports.setCreateUI(false);
         }
         modelReports.setForJfc(getForJfc());

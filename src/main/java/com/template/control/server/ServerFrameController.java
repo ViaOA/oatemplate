@@ -60,14 +60,12 @@ public abstract class ServerFrameController {
         JFrame.setDefaultLookAndFeelDecorated(true);
         JDialog.setDefaultLookAndFeelDecorated(true);
         */
-        this.setLookAndFeel(null);
     }
 
     
 	public synchronized ServerFrame getFrame() {
 		if (frm != null) return frm;
         LOG.fine("creating frame");        
-		this.setLookAndFeel(null);
 
 		frm = new ServerFrame(Resource.getRunTimeName()) {
 		    @Override
@@ -344,34 +342,6 @@ public abstract class ServerFrameController {
         // Resource.save();
         frm.setVisible(false);
     }
-
-    public void setLookAndFeel(String laf) {
-        LOG.fine("L&F="+laf);
-        boolean bWasNull = (laf == null);
-        if (laf == null) {
-            laf = Resource.getValue(Resource.APP_LookAndFeel, (String) null);
-        }
-        
-        try {
-            laf = OAJfcUtil.setLookAndFeel(laf);
-            
-            if (frm != null) SwingUtilities.updateComponentTreeUI(frm);
-            if (controlAbout != null) getAboutController().updateUI();
-            if (controlHelp != null) getHelpController().updateUI();
-                         
-            if (!bWasNull) {
-                Resource.setValue(Resource.TYPE_Server, Resource.APP_LookAndFeel, laf);
-                // Resource.save();
-            }
-            LOG.fine("L&F set to "+laf);
-        }
-        catch (Exception e) {
-            LOG.log(Level.WARNING, "Error setting L&F to "+laf, e);
-        }
-        finally {
-        }
-    }
-    
 
     protected void onDisplay() {
         if (frm != null) {

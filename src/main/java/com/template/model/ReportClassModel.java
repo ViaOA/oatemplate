@@ -51,7 +51,7 @@ public class ReportClassModel extends OAObjectModel {
         getHub().setPos(0);
     }
     
-    public Hub<ReportClass> getOriginalHub() {
+    public Hub<ReportClass> getContextHub() {
         return getHub();
     }
     
@@ -84,7 +84,7 @@ public class ReportClassModel extends OAObjectModel {
         modelReportDefs = new ReportDefModel(getReportDefs());
         modelReportDefs.setDisplayName("Report Def");
         modelReportDefs.setPluralDisplayName("Report Defs");
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getOriginalHub(), getReportDefs())) {
+        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getReportDefs())) {
             modelReportDefs.setCreateUI(false);
         }
         modelReportDefs.setForJfc(getForJfc());

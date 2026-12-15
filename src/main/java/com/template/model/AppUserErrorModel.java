@@ -57,7 +57,7 @@ public class AppUserErrorModel extends OAObjectModel {
         getHub().setPos(0);
     }
     
-    public Hub<AppUserError> getOriginalHub() {
+    public Hub<AppUserError> getContextHub() {
         return getHub();
     }
     
@@ -106,8 +106,8 @@ public class AppUserErrorModel extends OAObjectModel {
         modelAppUserLogin.setAllowSearch(false);
         modelAppUserLogin.setAllowHubSearch(false);
         modelAppUserLogin.setAllowGotoEdit(true);
-        OARuntime.oa().internal().hubs().detail().getLinkInfoFromDetailToMaster(getOriginalHub());
-        OALinkInfo li = OARuntime.oa().internal().hubs().detail().getLinkInfoFromDetailToMaster(getOriginalHub());
+        OARuntime.oa().internal().hubs().detail().getLinkInfoFromDetailToMaster(getContextHub());
+        OALinkInfo li = OARuntime.oa().internal().hubs().detail().getLinkInfoFromDetailToMaster(getContextHub());
         modelAppUserLogin.setCreateUI(li == null || !AppUserError.P_AppUserLogin.equalsIgnoreCase(li.getName()) );
         modelAppUserLogin.setViewOnly(getViewOnly());
         // call AppUserError.appUserLoginModelCallback(AppUserLoginModel) to be able to customize this model
@@ -120,7 +120,7 @@ public class AppUserErrorModel extends OAObjectModel {
         modelReports = new ReportModel(getReports());
         modelReports.setDisplayName("Report");
         modelReports.setPluralDisplayName("Reports");
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getOriginalHub(), getReports())) {
+        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getReports())) {
             modelReports.setCreateUI(false);
         }
         modelReports.setForJfc(getForJfc());

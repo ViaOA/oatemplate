@@ -28,164 +28,164 @@
 %>
 
 <%
-            String formId = "demoJsp";
-			boolean bNew = (oasession.getForm(formId) == null);
+String formId = "demoJsp";
+	boolean bNew = (oasession.getForm(formId) == null);
 
-			form = oasession.getForm(formId);
+	form = oasession.getForm(formId);
 //qqqqqqqqqqq      
 form = null;    
-			if (form == null) {
-				form = oasession.createForm(formId, "demo.jsp");
+	if (form == null) {
+		form = oasession.createForm(formId, "demo.jsp");
 
-				DemoJsp jspDemo = new DemoJsp(ModelDelegate.getAppUsers(), form);
+		DemoJsp jspDemo = new DemoJsp(ModelDelegate.getAppUsers(), form);
 
-				// create some sample data/employees
+		// create some sample data/employees
                 String[] fns = new String[] {"John","Mary","Jim","Tracy","Victor","Howard","Pete","Morgan","Eva","Eli","Jethro"};
                 String[] lns = new String[] {"Harris","Johnson","Smith","Doe","Tomlinson","Masters","Philips","Harrison"};
                 String[] emails = new String[] {"gmail","yahoo","garage","bing"};
                 
-				Hub<AppUser> hubAppUser = jspDemo.getModel().getHub();
-				hubAppUser.removeAll();
-				int cid = 0;
-				for (int i = 0; i < 40; i++) {
-				    String fn = fns[i%fns.length];
+		Hub<AppUser> hubAppUser = jspDemo.getModel().getSearchResults();
+		hubAppUser.removeAll();
+		int cid = 0;
+		for (int i = 0; i < 40; i++) {
+		    String fn = fns[i%fns.length];
                     String ln = lns[i%lns.length];
-					AppUser user = new AppUser();
-					user.setFirstName(fn);
-					user.setLastName(ln);
-					user.setNote( (fn.charAt(0)+ln+"@"+emails[i%emails.length]+".com").toLowerCase());
+			AppUser user = new AppUser();
+			user.setFirstName(fn);
+			user.setLastName(ln);
+			user.setNote( (fn.charAt(0)+ln+"@"+emails[i%emails.length]+".com").toLowerCase());
           
-					hubAppUser.add(user);
+			hubAppUser.add(user);
 
-					int max = (int) (Math.random() * 25) + 8;
+			int max = (int) (Math.random() * 25) + 8;
 
-					for (int ix = 0; ix < max; ix++) {
-						AppUserLogin login = new AppUserLogin();
-						login.setConnectionId(cid++);
-						login.setComputerName("computer." + i + "." + ix);
-						user.getAppUserLogins().add(login);
-					}
-					user.save();
-				}
-				hubAppUser.setPos(0);
+			for (int ix = 0; ix < max; ix++) {
+				AppUserLogin login = new AppUserLogin();
+				login.setConnectionId(cid++);
+				login.setComputerName("computer." + i + "." + ix);
+				user.getAppUserLogins().add(login);
+			}
+			user.save();
+		}
+		hubAppUser.setPos(0);
 //				hubAppUser.sort(Employee.P_LastName);
 
-				AppUserModel modelAppUser = jspDemo.getModel();
-				OAButton cmd;
-				OATextField txt;
+		AppUserModel modelAppUser = jspDemo.getModel();
+		OAButton cmd;
+		OATextField txt;
 
 
-				OATabbedPane tabPane = new OATabbedPane("tabTest");
-			    tabPane.addTab("Tab1", "#tabTest1");
+		OATabbedPane tabPane = new OATabbedPane("tabTest");
+	    tabPane.addTab("Tab1", "#tabTest1");
                 tabPane.addTab("Tab2", "test.jsp");
                 tabPane.addTab("Tab3", "test.jsp");
-				form.add(tabPane);
+		form.add(tabPane);
         
         
-				/*qqqqqqq add to demoJsp.java        
-				        OATypeAheadParams<AppUser, AppUser> tap;
-				        OATypeAhead<AppUser, AppUser> ta;
-				      
-				        // TagsInput free form, multiple values
-				        txt = new OATextField("txtTagsInput", jspDemo.getModel().getHub(), AppUser.P_Note);
-				        txt.setMultiValue(true);
-				        form.add(txt);
-				
-				        // TypeAhead only, one, no tagsinput, stored in prop
-				        txt = new OATextField("txtTypeAhead", jspDemo.getModel().getHub(), AppUser.P_Note);
-				        tap = new OATypeAheadParams<>(); 
-				        tap.matchPropertyPath = AppUser.P_FullName;
-				        ta = new OATypeAhead<AppUser, AppUser>(hubAppUser, tap);
-				        txt.setTypeAhead(ta);
-				        form.add(txt);
-				        
-				        // TypeAhead multiple in one prop - store values comma separated
-				        txt = new OATextField("txtTypeAheadAndTagInput", jspDemo.getModel().getHub(), AppUser.P_Note);
-				        tap = new OATypeAheadParams<>(); 
-				        tap.matchPropertyPath = AppUser.P_FullName;
-				        ta = new OATypeAhead<AppUser, AppUser>(hubAppUser, tap);
-				        txt.setTypeAhead(ta);
-				        txt.setMultiValue(true);
-				        form.add(txt);
-				        
-				
-				        // TypeAhead where prop is hub  
-				        txt = new OATextField("txtTypeAheadAndTagInput", jspDemo.getModel().getHub(), AppUserPP.appUserLogins().pp);
-				        tap = new OATypeAheadParams<>(); 
-				        // tap.finderPropertyPath = AppUserPP.appUserLogins().pp;
-				        tap.matchPropertyPath = AppUserLoginPP.created();
-				        
-				        Hub h = new Hub(AppUserLogin.class);
-				        new HubMerger(jspDemo.getModel().getHub(), h, AppUserPP.appUserLogins().pp, false, true);
-				        ta = new OATypeAhead<AppUser, AppUser>(h, tap);
-				        
-				        txt.setTypeAhead(ta);
-				        //txt.setMultiValue(true);
-				        form.add(txt);
-				
-				
-				        // TypeAhead where prop is oneLink
-				        txt = new OATextField("txtTypeAheadAndTagInput", jspDemo.getModel().getAppUserLogins(), AppUserLoginPP.appUser().pp);
-				        tap = new OATypeAheadParams<>(); 
-				        tap.matchPropertyPath = AppUserPP.fullName();
-				        
-				        ta = new OATypeAhead<AppUser, AppUser>(jspDemo.getModel().getHub(), tap);
-				        txt.setTypeAhead(ta);
-				        form.add(txt);
-				        
-				*/
+		/*qqqqqqq add to demoJsp.java        
+		        OATypeAheadParams<AppUser, AppUser> tap;
+		        OATypeAhead<AppUser, AppUser> ta;
+		      
+		        // TagsInput free form, multiple values
+		        txt = new OATextField("txtTagsInput", jspDemo.getModel().getHub(), AppUser.P_Note);
+		        txt.setMultiValue(true);
+		        form.add(txt);
+		
+		        // TypeAhead only, one, no tagsinput, stored in prop
+		        txt = new OATextField("txtTypeAhead", jspDemo.getModel().getHub(), AppUser.P_Note);
+		        tap = new OATypeAheadParams<>(); 
+		        tap.matchPropertyPath = AppUser.P_FullName;
+		        ta = new OATypeAhead<AppUser, AppUser>(hubAppUser, tap);
+		        txt.setTypeAhead(ta);
+		        form.add(txt);
+		        
+		        // TypeAhead multiple in one prop - store values comma separated
+		        txt = new OATextField("txtTypeAheadAndTagInput", jspDemo.getModel().getHub(), AppUser.P_Note);
+		        tap = new OATypeAheadParams<>(); 
+		        tap.matchPropertyPath = AppUser.P_FullName;
+		        ta = new OATypeAhead<AppUser, AppUser>(hubAppUser, tap);
+		        txt.setTypeAhead(ta);
+		        txt.setMultiValue(true);
+		        form.add(txt);
+		        
+		
+		        // TypeAhead where prop is hub  
+		        txt = new OATextField("txtTypeAheadAndTagInput", jspDemo.getModel().getHub(), AppUserPP.appUserLogins().pp);
+		        tap = new OATypeAheadParams<>(); 
+		        // tap.finderPropertyPath = AppUserPP.appUserLogins().pp;
+		        tap.matchPropertyPath = AppUserLoginPP.created();
+		        
+		        Hub h = new Hub(AppUserLogin.class);
+		        new HubMerger(jspDemo.getModel().getHub(), h, AppUserPP.appUserLogins().pp, false, true);
+		        ta = new OATypeAhead<AppUser, AppUser>(h, tap);
+		        
+		        txt.setTypeAhead(ta);
+		        //txt.setMultiValue(true);
+		        form.add(txt);
+		
+		
+		        // TypeAhead where prop is oneLink
+		        txt = new OATextField("txtTypeAheadAndTagInput", jspDemo.getModel().getAppUserLogins(), AppUserLoginPP.appUser().pp);
+		        tap = new OATypeAheadParams<>(); 
+		        tap.matchPropertyPath = AppUserPP.fullName();
+		        
+		        ta = new OATypeAhead<AppUser, AppUser>(jspDemo.getModel().getHub(), tap);
+		        txt.setTypeAhead(ta);
+		        form.add(txt);
+		        
+		*/
 
-				/*qqqqqqqqq create multiple typeAhead and txt.multiple=true        
-				        // use textfield + typeahead for list of appUsers.fullName
-				        txt = new OATextField("txtTo");
-				        tap = new OATypeAheadParams<>(); 
-				        tap.matchPropertyPath = AppUser.P_LastName;
-				        tap.displayPropertyPath = AppUser.P_FullName;
-				        tap.dropDownDisplayPropertyPath = AppUser.P_FirstName;
-				        
-				        ta = new OATypeAhead<AppUser, AppUser>(hubAppUser, tap) {
-				            @Override
-				            public String getDropDownDisplayValue(AppUser au) {
-				return au.getFullName()+"  (<i>xx"+au.getId()+"xx</i>)";
-				            }
-				        };
-				        txt.setTypeAhead(ta);
-				        txt.setMultiValue(true);
-				        form.add(txt);
-				*/
+		/*qqqqqqqqq create multiple typeAhead and txt.multiple=true        
+		        // use textfield + typeahead for list of appUsers.fullName
+		        txt = new OATextField("txtTo");
+		        tap = new OATypeAheadParams<>(); 
+		        tap.matchPropertyPath = AppUser.P_LastName;
+		        tap.displayPropertyPath = AppUser.P_FullName;
+		        tap.dropDownDisplayPropertyPath = AppUser.P_FirstName;
+		        
+		        ta = new OATypeAhead<AppUser, AppUser>(hubAppUser, tap) {
+		            @Override
+		            public String getDropDownDisplayValue(AppUser au) {
+		return au.getFullName()+"  (<i>xx"+au.getId()+"xx</i>)";
+		            }
+		        };
+		        txt.setTypeAhead(ta);
+		        txt.setMultiValue(true);
+		        form.add(txt);
+		*/
 
-				OAHtmlElement lbl;
-				OACheckBox chk;
-				OACombo cbo;
-				/*qqq        
-				OASelectMenu sm = new OASelectMenu("sm", modelAppUser.getHub(), AppUser.P_FullName, 25);
-				sm.setMaxHeight("14em");
-				sm.setNullDescription("Select a User");
-				sm.setAjaxSubmit(true);
-				form.add(sm);
-				
-				sm = new OASelectMenu("sm2", modelAppUser.getAppUserLoginsModel().getHub(), AppUserLogin.P_Created, 14);
-				sm.setMaxHeight("14em");
-				sm.setNullDescription("Select a user login");
-				sm.setAjaxSubmit(true);
-				form.add(sm);
-				*/
-				/*qqqqq        
-				OAComboBox bscbo = new OAComboBox("bscbo", modelAppUser.getHub(), AppUser.P_FullName, 25);
-				bscbo.setMaxHeight("14em");
-				bscbo.setNullDescription("Select a User");
-				bscbo.setAjaxSubmit(true);
-				form.add(bscbo);
-				
-				bscbo = new OAComboBox("bscbo2", modelAppUser.getAppUserLoginsModel().getHub(), AppUserLogin.P_Created, 14);
-				bscbo.setMaxHeight("14em");
-				bscbo.setNullDescription("Select a user login");
-				bscbo.setAjaxSubmit(true);
-				form.add(bscbo);
-				*/
+		OAHtmlElement lbl;
+		OACheckBox chk;
+		OACombo cbo;
+		/*qqq        
+		OASelectMenu sm = new OASelectMenu("sm", modelAppUser.getHub(), AppUser.P_FullName, 25);
+		sm.setMaxHeight("14em");
+		sm.setNullDescription("Select a User");
+		sm.setAjaxSubmit(true);
+		form.add(sm);
+		
+		sm = new OASelectMenu("sm2", modelAppUser.getAppUserLoginsModel().getHub(), AppUserLogin.P_Created, 14);
+		sm.setMaxHeight("14em");
+		sm.setNullDescription("Select a user login");
+		sm.setAjaxSubmit(true);
+		form.add(sm);
+		*/
+		/*qqqqq        
+		OAComboBox bscbo = new OAComboBox("bscbo", modelAppUser.getHub(), AppUser.P_FullName, 25);
+		bscbo.setMaxHeight("14em");
+		bscbo.setNullDescription("Select a User");
+		bscbo.setAjaxSubmit(true);
+		form.add(bscbo);
+		
+		bscbo = new OAComboBox("bscbo2", modelAppUser.getAppUserLoginsModel().getHub(), AppUserLogin.P_Created, 14);
+		bscbo.setMaxHeight("14em");
+		bscbo.setNullDescription("Select a user login");
+		bscbo.setAjaxSubmit(true);
+		form.add(bscbo);
+		*/
 
-				// form.addScript("alert('Welcome to OA|JSP Demo');");
-			}
+		// form.addScript("alert('Welcome to OA|JSP Demo');");
+	}
 %>
 
 

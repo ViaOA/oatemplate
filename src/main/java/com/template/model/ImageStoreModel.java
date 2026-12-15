@@ -47,7 +47,7 @@ public class ImageStoreModel extends OAObjectModel {
         getHub().setPos(0);
     }
     
-    public Hub<ImageStore> getOriginalHub() {
+    public Hub<ImageStore> getContextHub() {
         return getHub();
     }
     

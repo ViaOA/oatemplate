@@ -56,7 +56,7 @@ public class AppUserModel extends OAObjectModel {
         getHub().setPos(0);
     }
     
-    public Hub<AppUser> getOriginalHub() {
+    public Hub<AppUser> getContextHub() {
         return getHub();
     }
     
@@ -95,7 +95,7 @@ public class AppUserModel extends OAObjectModel {
         modelAppUserLogins = new AppUserLoginModel(getAppUserLogins());
         modelAppUserLogins.setDisplayName("App User Login");
         modelAppUserLogins.setPluralDisplayName("App User Logins");
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getOriginalHub(), getAppUserLogins())) {
+        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getAppUserLogins())) {
             modelAppUserLogins.setCreateUI(false);
         }
         modelAppUserLogins.setForJfc(getForJfc());
@@ -127,7 +127,7 @@ public class AppUserModel extends OAObjectModel {
         modelReports = new ReportModel(getReports());
         modelReports.setDisplayName("Report");
         modelReports.setPluralDisplayName("Reports");
-        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getOriginalHub(), getReports())) {
+        if (OARuntime.oa().internal().hubs().detail().getIsFromSameMasterHub(getContextHub(), getReports())) {
             modelReports.setCreateUI(false);
         }
         modelReports.setForJfc(getForJfc());
